@@ -1,0 +1,1907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ICT AI</title>
+
+<!-- Firebase compat SDK - loads first, works in Telegram WebView -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700;800&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{background:#0a0a14;color:#fff;font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
+  ::-webkit-scrollbar{display:none;}
+
+  :root{
+    --purple:#7c4dff;--purple-dark:#5e35b1;--blue:#448aff;--pink:#ff4d8d;
+    --green:#3fb950;--red:#f85149;--gold:#ffd54f;
+    --card:#13131f;--card2:#1a1a2a;--border:#262638;--muted:#8b8ba3;
+    --grad-header:linear-gradient(135deg,#7c4dff 0%,#448aff 50%,#5e9eff 100%);
+    --grad-purple:linear-gradient(135deg,#6a3df5,#a370ff);
+    --grad-pink:linear-gradient(135deg,#ff4d8d,#ff7eb3);
+    --grad-gold:linear-gradient(135deg,#ffb300,#ffd54f);
+  }
+
+  /* ===== HEADER ===== */
+  .app-header{background:var(--grad-header);padding:16px 18px 20px;position:relative;overflow:hidden;}
+  .app-header::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,.15),transparent 70%);border-radius:50%;}
+  .header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .app-logo{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:800;letter-spacing:.5px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.2);}
+  .header-icons{display:flex;gap:10px;}
+  .header-icon-btn{width:34px;height:34px;background:rgba(255,255,255,.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;}
+
+  .ai-status-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;}
+  .ai-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid rgba(255,255,255,.3);overflow:hidden;}
+  .ai-avatar img{width:100%;height:100%;object-fit:cover;}
+  .ai-status-text{font-size:12px;color:rgba(255,255,255,.85);margin-bottom:2px;}
+  .ai-username{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:800;color:#fff;}
+
+  .action-row{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-bottom:12px;}
+  .action-btn{background:rgba(255,255,255,.16);border-radius:14px;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;}
+  .action-btn .ic{font-size:15px;}
+  .balance-pill{background:rgba(255,255,255,.16);border-radius:14px;padding:11px 6px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:800;color:#fff;}
+  .balance-pill .coin-ic{width:18px;height:18px;border-radius:50%;background:#26a17b;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+
+  .scroll-ticker-row{position:relative;height:30px;overflow:hidden;border-radius:10px;background:rgba(255,255,255,.1);}
+  .scroll-ticker-track{position:absolute;display:flex;gap:24px;white-space:nowrap;align-items:center;height:100%;animation:scrollTicker 70s linear infinite;padding-left:100%;}
+  @keyframes scrollTicker{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .ticker-item{font-size:11.5px;color:rgba(255,255,255,.92);display:flex;align-items:center;gap:5px;}
+
+  /* ===== NAV TABS (top under header, used for sub-pages back) ===== */
+  .page{display:none;min-height:100vh;padding-bottom:90px;}
+  .page.active{display:block;}
+
+  /* ===== HOME EXTRAS ===== */
+  .content-wrap{padding:14px;}
+  .promo-banner{border-radius:20px;padding:22px 20px;margin-bottom:12px;position:relative;overflow:hidden;}
+  .promo-banner.purple{background:var(--grad-purple);}
+  .promo-banner.gold-red{background:linear-gradient(135deg,#ff5b7a,#ff8a3d);}
+  .promo-banner.blue-grad{background:linear-gradient(135deg,#4361ee,#3a86ff);}
+  .promo-eyebrow{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+  .promo-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:800;line-height:1.25;margin-bottom:8px;}
+  .promo-desc{font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.5;margin-bottom:14px;}
+  .promo-btn{background:rgba(255,255,255,.95);color:#3a1d8a;font-weight:800;font-size:13px;padding:11px 22px;border-radius:24px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .promo-badge-chest{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.25);width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;}
+  .promo-side-icon{position:absolute;bottom:10px;right:14px;font-size:64px;opacity:.9;}
+  .promo-timer-badge{position:absolute;top:18px;right:18px;background:rgba(0,0,0,.25);padding:5px 10px;border-radius:10px;font-size:11px;font-weight:700;}
+  .promo-stat-pill{position:absolute;bottom:18px;right:18px;background:#ffd54f;color:#1a1100;font-weight:800;font-size:15px;padding:10px 16px;border-radius:12px;transform:rotate(-6deg);box-shadow:0 6px 16px rgba(0,0,0,.25);}
+
+  /* Profit card */
+  .profit-card{background:var(--grad-purple);border-radius:20px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden;}
+  .profit-card::after{content:'';position:absolute;bottom:-30px;right:-20px;width:140px;height:140px;background:radial-gradient(circle,rgba(255,213,79,.25),transparent 70%);border-radius:50%;}
+  .profit-label{font-size:13px;color:rgba(255,255,255,.85);margin-bottom:6px;}
+  .profit-amount{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:800;margin-bottom:14px;}
+  .profit-btns-row{display:flex;gap:10px;align-items:center;}
+  .claim-btn{background:#fff;color:#5e35b1;font-weight:800;font-size:13px;padding:12px 20px;border-radius:24px;border:none;cursor:pointer;display:flex;align-items:center;gap:8px;}
+  .claim-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .per-hour-pill{background:rgba(255,255,255,.18);font-size:12px;font-weight:700;padding:11px 14px;border-radius:24px;display:flex;align-items:center;gap:6px;}
+  .profit-note{font-size:11px;color:rgba(255,255,255,.65);margin-top:12px;}
+
+  .increase-banner{background:linear-gradient(135deg,#ff4d8d,#ff7e3d);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px;}
+  .increase-coin{font-size:30px;flex-shrink:0;}
+  .increase-title{font-size:13.5px;font-weight:700;color:#fff;}
+  .increase-sub{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:2px;}
+
+  .invited-by-row{font-size:13px;color:var(--muted);margin:14px 4px 10px;}
+  .invited-by-row b{color:#fff;}
+
+  .menu-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:12px;}
+  .menu-item{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .menu-item:last-child{border-bottom:none;}
+  .menu-icon{width:34px;height:34px;border-radius:10px;background:rgba(124,77,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .menu-text{flex:1;font-size:14.5px;font-weight:600;}
+  .menu-right{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+  .menu-arrow{color:var(--muted);font-size:18px;}
+  .toggle-sw{width:46px;height:26px;background:var(--border);border-radius:14px;position:relative;cursor:pointer;}
+  .toggle-sw.on{background:var(--purple);}
+  .toggle-sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:transform .2s;}
+  .toggle-sw.on::after{transform:translateX(20px);}
+
+  /* ===== STATISTICS PAGE ===== */
+  .stats-info-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px;margin-bottom:14px;}
+  .stats-info-title{font-size:17px;font-weight:800;margin-bottom:12px;line-height:1.3;}
+  .stats-info-desc{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:18px;}
+  .ls-bar{display:flex;border-radius:50px;overflow:hidden;height:54px;}
+  .ls-long{background:linear-gradient(135deg,#448aff,#82b1ff);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:width .4s ease;}
+  .ls-short{background:linear-gradient(135deg,#f85149,#ff8a80);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:width .4s ease;}
+  .ls-pct{font-size:17px;font-weight:800;color:#fff;}
+  .ls-lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.85);letter-spacing:.5px;}
+
+  .coin-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;}
+  .coin-icon-circle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;}
+  .coin-name{font-size:15px;font-weight:700;}
+  .coin-price{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .coin-pct{font-size:14.5px;font-weight:800;margin-left:auto;margin-right:10px;}
+  .coin-pct.pos{color:var(--green);}
+  .coin-pct.neg{color:var(--red);}
+  .ls-tag{padding:5px 13px;border-radius:18px;font-size:11px;font-weight:800;flex-shrink:0;}
+  .ls-tag.long{background:linear-gradient(135deg,#448aff,#82b1ff);color:#fff;}
+  .ls-tag.short{background:linear-gradient(135deg,#f85149,#ff8a80);color:#fff;}
+
+  /* ===== HISTORY PAGE ===== */
+  .history-header{display:flex;align-items:center;gap:12px;padding:16px;}
+  .back-btn{width:34px;height:34px;background:var(--card);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;}
+  .history-title{font-size:19px;font-weight:800;}
+  .tx-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:0 14px 10px;display:flex;align-items:center;gap:12px;}
+  .tx-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .tx-icon.profit{background:rgba(124,77,255,.18);}
+  .tx-icon.bonus{background:rgba(255,213,79,.18);}
+  .tx-icon.deposit{background:rgba(63,185,80,.18);}
+  .tx-icon.withdraw{background:rgba(248,81,73,.18);}
+  .tx-icon.referral{background:rgba(255,77,141,.18);}
+  .tx-title{font-size:14.5px;font-weight:700;}
+  .tx-date{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .tx-extra{font-size:10.5px;color:var(--muted);margin-top:2px;word-break:break-all;}
+  .tx-amount{font-size:15px;font-weight:800;margin-left:auto;flex-shrink:0;white-space:nowrap;}
+  .tx-amount.pos{color:var(--green);}
+  .tx-amount.neg{color:var(--red);}
+  .tx-status{font-size:9.5px;color:var(--muted);text-transform:uppercase;margin-top:2px;text-align:right;}
+
+  /* ===== REFERRAL PAGE ===== */
+  .ref-invited-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:0 14px 12px;display:flex;align-items:center;gap:12px;}
+  .ref-invited-avatar{width:40px;height:40px;border-radius:50%;background:rgba(124,77,255,.2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .ref-invited-label{font-size:11px;color:var(--muted);}
+  .ref-invited-name{font-size:14.5px;font-weight:700;}
+
+  .ref-stats-card{background:var(--grad-purple);border-radius:18px;padding:20px;margin:0 14px 12px;}
+  .ref-stats-toprow{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+  .ref-stats-label{font-size:13px;color:rgba(255,255,255,.85);}
+  .ref-stats-num{font-family:'Space Grotesk',sans-serif;font-size:32px;font-weight:800;}
+  .ref-level-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+  .ref-level-box{background:rgba(255,255,255,.15);border-radius:12px;padding:10px 6px;text-align:center;}
+  .ref-level-lbl{font-size:10.5px;color:rgba(255,255,255,.8);margin-bottom:4px;}
+  .ref-level-num{font-size:18px;font-weight:800;}
+  .ref-divider{height:1px;background:rgba(255,255,255,.2);margin:14px 0;}
+  .ref-earned-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+  .ref-earned-lbl{font-size:12.5px;color:rgba(255,255,255,.85);}
+  .ref-earned-val{font-size:16px;font-weight:800;}
+
+  .ref-link-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 14px 12px;}
+  .ref-link-lbl{font-size:12px;color:var(--muted);margin-bottom:10px;}
+  .ref-link-box{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:11px 14px;margin-bottom:12px;}
+  .ref-link-text{flex:1;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ref-copy-icon{font-size:16px;cursor:pointer;flex-shrink:0;}
+  .ref-link-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .ref-tg-btn{background:#29b6f6;color:#fff;font-weight:700;font-size:13.5px;padding:13px;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .ref-copy-btn{background:var(--card2);border:1px solid var(--border);color:#fff;font-weight:700;font-size:13.5px;padding:13px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+
+  .cashback-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 14px 12px;}
+  .cashback-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .cashback-title{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .new-badge{background:var(--purple);color:#fff;font-size:9.5px;font-weight:800;padding:3px 9px;border-radius:10px;}
+  .cashback-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;}
+  .cashback-input-row{display:flex;gap:10px;margin-bottom:10px;}
+  .cashback-input{flex:1;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:#fff;font-size:15px;text-align:center;outline:none;}
+  .cashback-save-btn{background:var(--grad-purple);color:#fff;font-weight:700;font-size:13.5px;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;}
+  .cashback-current{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;}
+  .cashback-current b{color:var(--purple);}
+
+  .achieve-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 14px 12px;}
+  .achieve-title{font-size:15px;font-weight:800;margin-bottom:12px;}
+  .achieve-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+  .achieve-item:last-child{border-bottom:none;}
+  .achieve-icon{width:38px;height:38px;border-radius:10px;background:rgba(63,185,80,.15);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .achieve-name{font-size:13.5px;font-weight:700;}
+  .achieve-progress{font-size:11px;color:var(--muted);margin-top:2px;}
+  .achieve-claimed{background:rgba(63,185,80,.15);color:var(--green);font-size:11px;font-weight:700;padding:5px 12px;border-radius:14px;}
+  .achieve-bonus{font-size:13px;font-weight:800;color:var(--purple);margin-left:8px;}
+
+  .myref-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:0 14px 12px;}
+  .myref-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .myref-title{font-size:15px;font-weight:800;}
+  .level-select{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12.5px;color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .ref-user-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .ref-user-row:last-child{border-bottom:none;}
+  .ref-user-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0;}
+  .ref-user-name{font-size:13.5px;font-weight:700;}
+  .ref-user-date{font-size:11px;color:var(--gold);margin-top:2px;display:flex;align-items:center;gap:4px;}
+  .ref-user-date.done{color:var(--muted);}
+  .level-tag{background:var(--purple);color:#fff;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:10px;margin-left:auto;flex-shrink:0;}
+
+  /* ===== PROFILE PAGE ===== */
+  .profile-card-list{margin:0 14px;}
+
+  /* ===== PLANS (Deposit/Buy) ===== */
+  .plan-buy-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:14px;}
+  .plan-buy-card.featured{border-color:var(--purple);}
+  .plan-buy-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+  .plan-buy-name{font-size:13px;font-weight:700;color:var(--muted);}
+  .plan-buy-rate{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:800;color:var(--purple);}
+  .plan-buy-meta{font-size:12px;color:var(--muted);margin-top:4px;}
+  .plan-expected{text-align:right;}
+  .plan-expected .exp-lbl{font-size:11px;color:var(--muted);}
+  .plan-expected .exp-val{font-size:17px;font-weight:800;color:var(--green);margin-top:2px;}
+  .form-input{width:100%;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:#fff;font-size:15px;outline:none;margin-bottom:10px;}
+  .form-input:focus{border-color:var(--purple);}
+  .btn-primary{width:100%;background:var(--grad-purple);color:#fff;font-size:14.5px;font-weight:800;padding:14px;border-radius:14px;border:none;cursor:pointer;}
+
+  /* ===== DEPOSIT STEP FLOW ===== */
+  .dep-steps{display:flex;justify-content:center;gap:10px;margin-bottom:18px;}
+  .dep-step-dot{width:34px;height:34px;border-radius:50%;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--muted);}
+  .dep-step-dot.active{background:var(--grad-purple);color:#fff;border-color:transparent;}
+  .dep-view{display:none;}
+  .dep-view.active{display:block;}
+  .dep-earn-tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0;}
+  .dep-earn-tab{flex-shrink:0;background:var(--card2);border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;}
+  .dep-earn-tab.active{background:var(--purple);color:#fff;border-color:transparent;}
+  .dep-earn-box{background:rgba(63,185,80,.08);border:1px dashed var(--green);border-radius:16px;padding:18px;text-align:center;margin-bottom:14px;}
+  .dep-earn-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+  .dep-earn-val{font-size:26px;font-weight:800;color:var(--green);}
+  .dep-earn-breakdown{background:var(--card2);border-radius:14px;padding:6px 16px;margin-bottom:14px;}
+  .dep-earn-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .dep-earn-row:last-child{border-bottom:none;}
+  .dep-earn-row b{color:#fff;}
+  .dep-currency-row{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer;}
+  .dep-currency-row.selected{border-color:var(--purple);}
+  .dep-currency-icon{width:36px;height:36px;border-radius:50%;background:#26a17b;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .dep-currency-name{font-size:14.5px;font-weight:700;}
+  .dep-currency-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .dep-qr-box{background:#fff;border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .dep-qr-box img{width:200px;height:200px;}
+  .dep-addr-box{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .dep-addr-text{flex:1;font-size:12.5px;word-break:break-all;color:#fff;}
+  .dep-copy-btn{flex-shrink:0;width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;}
+  .dep-warn-box{background:rgba(255,213,79,.1);border:1px solid rgba(255,213,79,.3);border-radius:12px;padding:12px 14px;font-size:11.5px;color:var(--gold);margin-bottom:16px;line-height:1.5;}
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f1a;border-top:1px solid var(--border);display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom);}
+  .nav-item{flex:1;padding:10px 4px 10px;text-align:center;cursor:pointer;}
+  .nav-item .nav-icon{font-size:21px;margin-bottom:3px;}
+  .nav-item .nav-label{font-size:10px;color:var(--muted);font-weight:600;display:block;}
+  .nav-item.active .nav-icon,.nav-item.active .nav-label{color:var(--purple);filter:none;}
+  .nav-item.active .nav-label{color:var(--purple);}
+
+  /* ===== TOAST ===== */
+  .toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--purple);color:#fff;font-weight:700;font-size:13px;padding:11px 22px;border-radius:24px;opacity:0;transition:all .3s;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(124,77,255,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===== MODAL ===== */
+  .modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;width:88%;max-width:380px;text-align:center;}
+  .modal-icon{font-size:42px;margin-bottom:12px;}
+  .modal-title{font-size:17px;font-weight:800;margin-bottom:8px;}
+  .modal-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:18px;}
+  .modal-close-btn{width:100%;background:var(--grad-purple);color:#fff;font-weight:700;padding:13px;border-radius:12px;border:none;cursor:pointer;}
+
+  .empty-state{text-align:center;padding:40px 20px;color:var(--muted);font-size:13.5px;}
+
+  /* Loading screen */
+  #loading-screen{position:fixed;top:0;left:0;right:0;bottom:0;background:#0a0a14;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .load-logo{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:800;background:var(--grad-purple);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px;}
+  .load-bar-track{width:120px;height:4px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:18px;}
+  .load-bar-fill{width:0%;height:100%;background:var(--grad-purple);border-radius:3px;transition:width 2s ease;}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="load-logo">⚡ ICT AI</div>
+  <div style="font-size:12px;color:#8b8ba3;">Initializing AI trading engine...</div>
+  <div class="load-bar-track"><div class="load-bar-fill" id="load-bar"></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ============ HOME PAGE ============ -->
+<div class="page active" id="page-home">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="app-logo">⚡ ICT AI</div>
+      <div class="header-icons">
+        <div id="refresh-btn" class="header-icon-btn" onclick="refreshBalanceBtn(this)" title="Refresh">🔄</div>
+      </div>
+    </div>
+
+    <div class="ai-status-row">
+      <div class="ai-avatar" id="h-avatar">🤖</div>
+      <div>
+        <div class="ai-status-text">Your AI is already analyzing the market!</div>
+        <div class="ai-username" id="h-username">User</div>
+      </div>
+    </div>
+
+
+    <div class="action-row">
+      <div class="action-btn" onclick="goPage('deposit')"><span class="ic">➕</span> Deposit</div>
+      <div class="balance-pill" style="flex-direction:column;gap:4px;padding:10px 8px;">
+        <div style="display:flex;align-items:center;gap:5px;"><span class="coin-ic">₮</span> <span id="h-balance">0.0000</span></div>
+        <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#FFD700;font-weight:700;">⭐ <span id="h-stars">0</span> Stars</div>
+      </div>
+      <div class="action-btn" onclick="goPage('withdraw')"><span class="ic">💲</span> Withdraw</div>
+    </div>
+
+    <div class="scroll-ticker-row">
+      <div class="scroll-ticker-track" id="live-ticker-track"></div>
+    </div>
+    <script>
+      (function(){
+        var tNames = ['Alex','Maria','John','Sara','Mike','Emma','Tom','Lisa','David','Anna','James','Sofia','Liam','Olivia','Noah','Helena','Bandit','Maksat','Jonah'];
+        function build(){
+          var track = document.getElementById('live-ticker-track');
+          if (!track) return;
+          var items = '';
+          for (var i=0;i<10;i++){
+            var name = tNames[Math.floor(Math.random()*tNames.length)];
+            var profit = (0.0001 + Math.random()*0.5).toFixed(4);
+            items += '<span class="ticker-item">💸 '+name+' — claimed profit '+profit+' ₮ <span style="opacity:.6">·</span></span>';
+          }
+          track.innerHTML = items + items;
+        }
+        build();
+        setInterval(build, 60000);
+      })();
+    </script>
+  </div>
+
+  <div class="content-wrap">
+
+    <!-- PROFIT CLAIM CARD -->
+    <div class="profit-card">
+      <div class="profit-label">Your profit</div>
+      <div class="profit-amount" id="h-profit-amount">$0.0000000</div>
+      <div class="profit-btns-row">
+        <button class="claim-btn" id="claim-profit-btn" onclick="claimAllProfit()">➕ Claim Profit</button>
+        <div class="per-hour-pill">📊 +<span id="h-per-hour">0.0000</span>/hr</div>
+      </div>
+      <div class="profit-note">Profit will be transferred to your USDT balance</div>
+    </div>
+
+    <!-- FREE BONUSES -->
+    <div class="promo-banner purple" onclick="openGiftModal()">
+      <div class="promo-badge-chest" id="gift-count">12</div>
+      <div class="promo-eyebrow">🎁 FREE BONUSES</div>
+      <div class="promo-title">🎁 Open Gift Boxes<br>and get free prizes!</div>
+      <div class="promo-desc">Stars and USDT rewards are waiting for you!</div>
+      <button class="promo-btn">Open the chest ›</button>
+    </div>
+
+    <!-- REFERRAL PROMO -->
+    <div class="promo-banner blue-grad" onclick="goPage('referral')">
+      <div class="promo-eyebrow">🤖 AI RECOMMENDATION</div>
+      <div class="promo-title">Get +$7 for each invited person</div>
+      <div class="promo-desc">Increasing bonuses will significantly speed up your per-second USDT income</div>
+      <button class="promo-btn">👥 Invite</button>
+      <div class="promo-side-icon">💎</div>
+    </div>
+
+    <div class="invited-by-row" id="invited-by-row" style="display:none">Invited by: <b id="invited-by-name">-</b></div>
+
+</div>
+</div>
+
+<!-- ============ STATISTICS PAGE ============ -->
+<div class="page" id="page-stats">
+  <div class="app-header" style="padding-bottom:14px;">
+    <div class="header-top">
+      <div class="app-logo">⚡ ICT AI</div>
+      <div class="header-icons"><div class="header-icon-btn" onclick="goPage('profile')">⚙️</div></div>
+    </div>
+    <div class="ai-status-row">
+      <div class="ai-avatar" id="s-avatar">🤖</div>
+      <div>
+        <div class="ai-status-text">Your AI is already analyzing the market!</div>
+        <div class="ai-username" id="s-username">User</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-btn" onclick="goPage('deposit')"><span class="ic">➕</span> Deposit</div>
+      <div class="balance-pill"><span class="coin-ic">₮</span> <span id="s-balance">0.0000</span></div>
+      <div class="action-btn" onclick="goPage('withdraw')"><span class="ic">💲</span> Withdraw</div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <div class="stats-info-card">
+      <div class="stats-info-title">This page provides a live report of current trading operations</div>
+      <div class="stats-info-desc">ICT AI is based on a grid trading algorithm. The agent automatically opens both long and short positions with a minimum step of about 0.1%. This allows it to profit even from small price fluctuations.</div>
+      <div class="ls-bar">
+        <div class="ls-long" id="long-bar" style="width:50%"><div class="ls-pct" id="long-pct">50.00%</div><div class="ls-lbl">LONG</div></div>
+        <div class="ls-short" id="short-bar" style="width:50%"><div class="ls-pct" id="short-pct">50.00%</div><div class="ls-lbl">SHORT</div></div>
+      </div>
+    </div>
+    <div id="crypto-list"><div class="empty-state">⏳ Loading live market data...</div></div>
+  </div>
+</div>
+
+<!-- ============ HISTORY PAGE ============ -->
+<div class="page" id="page-history">
+  <div class="history-header">
+    <div class="back-btn" onclick="goPage('home')">‹</div>
+    <div class="history-title">Transaction history</div>
+  </div>
+  <div id="history-list"><div class="empty-state">No transactions yet</div></div>
+</div>
+
+<!-- ============ REFERRAL PAGE ============ -->
+<div class="page" id="page-referral">
+  <div class="history-header">
+    <div class="back-btn" onclick="goPage('home')">‹</div>
+    <div class="history-title">Referral Program</div>
+  </div>
+
+  <div class="ref-invited-card" id="ref-invited-card" style="display:none">
+    <div class="ref-invited-avatar">👤</div>
+    <div><div class="ref-invited-label">Invited by</div><div class="ref-invited-name" id="ref-invited-name">-</div></div>
+  </div>
+
+  <div class="ref-stats-card">
+    <div class="ref-stats-toprow">
+      <div class="ref-stats-label">Total referrals</div>
+      <div class="ref-stats-num" id="ref-total">0</div>
+    </div>
+    <div class="ref-level-grid">
+      <div class="ref-level-box"><div class="ref-level-lbl">1 Level</div><div class="ref-level-num" id="ref-lv1">0</div></div>
+      <div class="ref-level-box"><div class="ref-level-lbl">2 Level</div><div class="ref-level-num" id="ref-lv2">0</div></div>
+      <div class="ref-level-box"><div class="ref-level-lbl">3 Level</div><div class="ref-level-num" id="ref-lv3">0</div></div>
+    </div>
+    <div class="ref-divider"></div>
+    <div class="ref-earned-row"><div class="ref-earned-lbl">Total earned</div><div class="ref-earned-val" id="ref-earned">0.00000</div></div>
+    <div class="ref-earned-row"><div class="ref-earned-lbl">Refback paid</div><div class="ref-earned-val" id="ref-refback" style="font-size:13px;">0.0000000</div></div>
+  </div>
+
+  <div class="ref-link-card">
+    <div class="ref-link-lbl">Your referral link</div>
+    <div class="ref-link-box">
+      <div class="ref-link-text" id="ref-link-text">Loading...</div>
+      <div class="ref-copy-icon" onclick="copyRefLink()">📋</div>
+    </div>
+    <div class="ref-link-btns">
+      <button class="ref-tg-btn" onclick="shareRefTelegram()">✈️ Telegram</button>
+      <button class="ref-copy-btn" onclick="copyRefLink()">📋 Copy</button>
+    </div>
+  </div>
+
+  <div class="cashback-card">
+    <div class="cashback-header">
+      <div class="cashback-title">💰 CashBack</div>
+      <div class="new-badge">NEW</div>
+    </div>
+    <div class="cashback-desc">Set up automatic cashback of part of your referral income to your invitees. They will receive cashback automatically when they deposit.</div>
+    <div class="cashback-input-row">
+      <input type="number" class="cashback-input" id="cashback-pct" value="2" min="0" max="10">
+      <button class="cashback-save-btn" onclick="saveCashback()">Save</button>
+    </div>
+    <div class="cashback-current">Current refback: <b id="cashback-current-val">2%</b></div>
+  </div>
+
+  <div class="achieve-card">
+    <div class="achieve-title">🏆 Achievements</div>
+    <div id="achieve-list"></div>
+  </div>
+
+  <div class="myref-card">
+    <div class="myref-header">
+      <div class="myref-title">My referrals</div>
+      <div class="level-select" onclick="cycleRefLevel()">Level <span id="myref-level-num">1</span> ▾</div>
+    </div>
+    <div id="myref-list"><div class="empty-state">No referrals yet</div></div>
+  </div>
+</div>
+
+<!-- ============ PROFILE PAGE ============ -->
+<div class="page" id="page-profile">
+  <div class="app-header" style="padding-bottom:14px;">
+    <div class="header-top">
+      <div class="app-logo">⚡ ICT AI</div>
+      <div class="header-icons"></div>
+    </div>
+    <div class="ai-status-row">
+      <div class="ai-avatar" id="p-avatar">🤖</div>
+      <div>
+        <div class="ai-status-text">Your AI is already analyzing the market!</div>
+        <div class="ai-username" id="p-username">User</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <div class="action-btn" onclick="goPage('deposit')"><span class="ic">➕</span> Deposit</div>
+      <div class="balance-pill"><span class="coin-ic">₮</span> <span id="p-balance">0.0000</span></div>
+      <div class="action-btn" onclick="goPage('withdraw')"><span class="ic">💲</span> Withdraw</div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <div class="profit-card">
+      <div class="profit-label">Your profit</div>
+      <div class="profit-amount" id="p-profit-amount">$0.0000000</div>
+      <div class="profit-btns-row">
+        <button class="claim-btn" onclick="claimAllProfit()">➕ Claim Profit</button>
+        <div class="per-hour-pill">📊 +<span id="p-per-hour">0.0000</span>/hr</div>
+      </div>
+      <div class="profit-note">Profit will be transferred to your USDT balance</div>
+    </div>
+
+    <div class="invited-by-row" id="invited-by-row2" style="display:none">Invited by: <b id="invited-by-name2">-</b></div>
+
+    <div class="menu-card">
+      <div class="menu-item" onclick="openLangModal()"><div class="menu-icon">🌐</div><div class="menu-text">Language</div><div class="menu-right" id="lang-label">🇬🇧 English ›</div></div>
+      <div class="menu-item" onclick="toggleTheme()"><div class="menu-icon">🌓</div><div class="menu-text">Theme</div><div class="menu-right" id="theme-label">🌙 Dark ›</div></div>
+      <div class="menu-item" onclick="toggleNotif()"><div class="menu-icon">🔔</div><div class="menu-text">Notifications</div><div class="toggle-sw on" id="notif-toggle2"></div></div>
+      <div class="menu-item" onclick="openPrivacyPage()"><div class="menu-icon">🔒</div><div class="menu-text">Privacy Policy</div><div class="menu-arrow">›</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PRIVACY POLICY PAGE ============ -->
+<div class="page" id="page-privacy">
+  <div class="history-header">
+    <div class="back-btn" onclick="goPage('profile')">‹</div>
+    <div class="history-title">Privacy Policy</div>
+  </div>
+  <div class="content-wrap" style="font-size:13px;line-height:1.8;color:var(--muted);">
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;">
+      <div style="font-size:17px;font-weight:800;color:#fff;margin-bottom:6px;">🛡️ ICT AI — Privacy Policy & User Guide</div>
+      <div style="font-size:11px;color:var(--muted);">Last updated: July 2026</div>
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">📌 What is ICT AI?</div>
+      ICT AI is an AI-powered investment platform that allows users to deposit USDT (via BEP20 or TON network), earn automated hourly profits through our AI trading system, and withdraw their earnings at any time. The platform also rewards users with Telegram Stars through daily gift boxes, which boost their hourly income.
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">🚀 How to Get Started</div>
+      <b style="color:#fff;">Step 1 — Deposit:</b> Tap the <b style="color:var(--purple);">+ Deposit</b> button, choose USDT, select BEP20 or TON network, enter your amount (minimum 3 USDT), and send the exact amount to the provided wallet address. Your balance will be credited automatically within 1–3 minutes.<br><br>
+      <b style="color:#fff;">Step 2 — Earn Profit:</b> Once your balance is deposited, ICT AI's trading AI begins generating profit every second. Tap <b style="color:var(--purple);">Claim Profit</b> to move your earnings to your main USDT balance.<br><br>
+      <b style="color:#fff;">Step 3 — Withdraw:</b> Tap <b style="color:var(--purple);">Withdraw</b>, enter your wallet address and amount, and submit. Withdrawals are processed within 24 hours.<br><br>
+      <b style="color:#fff;">Step 4 — Gift Boxes:</b> Open up to 5 gift boxes daily to earn ⭐ Telegram Stars. Every 100 Stars increases your hourly income by $0.00001.<br><br>
+      <b style="color:#fff;">Step 5 — Referrals:</b> Share your referral link to earn $7 bonus for every person who joins and deposits.
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">💰 Profit Rates</div>
+      • Base rate: <b style="color:#3fb950;">1.2% per hour</b> on deposited balance<br>
+      • Balance ≥ 1000 USDT: rate increases to <b style="color:#3fb950;">3.5% per day</b><br>
+      • Referral bonus: <b style="color:#3fb950;">+$7</b> per referred user<br>
+      • Stars bonus: <b style="color:#FFD700;">+$0.00001/hr</b> per 100 Stars
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">🔒 Privacy & Data Policy</div>
+      <b style="color:#fff;">Data We Collect:</b> ICT AI collects only your Telegram user ID, display name, and profile photo (provided by Telegram). We do not collect your phone number, email, or any sensitive personal information.<br><br>
+      <b style="color:#fff;">How We Use Your Data:</b> Your data is used solely to manage your account, calculate your earnings, process deposits and withdrawals, and display your profile within the app.<br><br>
+      <b style="color:#fff;">Data Storage:</b> All user data is stored securely on Google Firebase (Firebase Realtime Database) with industry-standard encryption. We do not share your data with any third parties.<br><br>
+      <b style="color:#fff;">Blockchain Transactions:</b> All deposits and withdrawals are processed on the blockchain (BSC/TON networks). These transactions are publicly visible on the blockchain by nature.<br><br>
+      <b style="color:#fff;">Cookies & Tracking:</b> ICT AI does not use cookies or any third-party tracking tools.<br><br>
+      <b style="color:#fff;">Your Rights:</b> You may request deletion of your account and all associated data at any time by contacting our support team.
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:12px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">⚠️ Risk Disclaimer</div>
+      Cryptocurrency investments carry inherent risks. Past performance does not guarantee future results. ICT AI provides automated trading tools but cannot guarantee profits. Only invest funds you can afford to lose. By using this platform, you acknowledge and accept all associated financial risks.
+    </div>
+
+    <div style="background:var(--card);border-radius:16px;padding:18px;margin-bottom:24px;">
+      <div style="font-size:14px;font-weight:800;color:#fff;margin-bottom:10px;">📞 Contact & Support</div>
+      For any queries, issues, or account-related requests, please reach out to us via Telegram. Our support team is available 24/7 to assist you.
+    </div>
+
+  </div>
+</div>
+
+<!-- LANGUAGE MODAL -->
+<div class="modal-overlay" id="modal-lang">
+  <div class="modal-box" style="max-width:320px;">
+    <div class="modal-title">🌐 Select Language</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+      <div onclick="setLang('en')" id="lang-en" style="padding:14px 18px;border-radius:14px;background:var(--purple);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;">🇬🇧 English</div>
+      <div onclick="setLang('bn')" id="lang-bn" style="padding:14px 18px;border-radius:14px;background:var(--card2);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;">🇧🇩 বাংলা</div>
+      <div onclick="setLang('hi')" id="lang-hi" style="padding:14px 18px;border-radius:14px;background:var(--card2);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:10px;">🇮🇳 हिंदी</div>
+    </div>
+    <button onclick="document.getElementById('modal-lang').classList.remove('show')" style="width:100%;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:14px;cursor:pointer;">Cancel</button>
+  </div>
+</div>
+
+<!-- ============ DEPOSIT PAGE ============ -->
+<div class="page" id="page-deposit">
+  <div class="history-header">
+    <div class="back-btn" id="dep-back-btn" onclick="depGoBack()">‹</div>
+    <div class="history-title">Deposit</div>
+  </div>
+
+  <!-- STEP INDICATOR -->
+  <div style="display:flex;justify-content:center;align-items:center;gap:12px;padding:10px 0 18px;">
+    <div id="dep-step-1" style="width:32px;height:32px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;">1</div>
+    <div style="width:40px;height:2px;background:var(--border);"></div>
+    <div id="dep-step-2" style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--muted);">2</div>
+    <div style="width:40px;height:2px;background:var(--border);"></div>
+    <div id="dep-step-3" style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--muted);">✓</div>
+  </div>
+
+  <!-- ===== STEP 1: ENTER AMOUNT ===== -->
+  <div id="dep-screen-1" class="content-wrap">
+    <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;">Enter amount</div>
+    <div style="font-size:11.5px;color:var(--muted);margin-bottom:14px;line-height:1.6;">Balance deposit is commission-free, minimum deposit is 3 USDT. After a successful transfer, funds will be automatically placed in the trading account and start generating profit!</div>
+    <input type="number" id="dep-amount" class="form-input" placeholder="0.00" min="3" oninput="depCalcProfit()" style="font-size:22px;text-align:center;padding:18px;margin-bottom:16px;">
+
+    <!-- Profit calculator -->
+    <div id="dep-calc-box" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:16px;">
+      <div style="font-size:13px;color:#fff;font-weight:700;margin-bottom:14px;">What you'll get from this deposit 👇</div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+        <button onclick="depSelectPeriod(1)" id="dep-p-1" style="padding:8px 14px;border-radius:20px;background:var(--border);border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">1 day</button>
+        <button onclick="depSelectPeriod(7)" id="dep-p-7" style="padding:8px 14px;border-radius:20px;background:var(--border);border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">Week</button>
+        <button onclick="depSelectPeriod(30)" id="dep-p-30" style="padding:8px 14px;border-radius:20px;background:var(--purple);border:none;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">Month</button>
+        <button onclick="depSelectPeriod(90)" id="dep-p-90" style="padding:8px 14px;border-radius:20px;background:var(--border);border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">3 months</button>
+        <button onclick="depSelectPeriod(365)" id="dep-p-365" style="padding:8px 14px;border-radius:20px;background:var(--border);border:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;">1 year</button>
+      </div>
+      <div style="background:#0d2010;border:2px dashed #3fb950;border-radius:14px;padding:18px;text-align:center;margin-bottom:14px;">
+        <div style="font-size:11px;color:#3fb950;font-weight:700;letter-spacing:1px;margin-bottom:6px;">YOU'LL EARN</div>
+        <div id="dep-earn-big" style="font-size:32px;font-weight:800;color:#3fb950;">+0.0000 USDT</div>
+      </div>
+      <div style="background:var(--card2);border-radius:12px;padding:14px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:12.5px;color:var(--muted);">Per day</span><span id="dep-per-day" style="font-size:12.5px;font-weight:700;">+0.0000 USDT</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:12.5px;color:var(--muted);">Per week</span><span id="dep-per-week" style="font-size:12.5px;font-weight:700;">+0.0000 USDT</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span style="font-size:12.5px;color:var(--muted);">Per month</span><span id="dep-per-month" style="font-size:12.5px;font-weight:700;">+0.0000 USDT</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="font-size:12.5px;color:var(--muted);">Per year</span><span id="dep-per-year" style="font-size:12.5px;font-weight:700;">+0.0000 USDT</span></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;">💡 Calculation assumes daily profit claim. Claim more often — earn even more 💰</div>
+    </div>
+
+    <button class="btn-primary" onclick="depStep1Next()">Continue</button>
+
+    <!-- Recent deposits -->
+    <div style="font-size:15px;font-weight:800;margin:20px 0 12px;">Recent deposits</div>
+    <div id="dep-recent-list"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px;">No deposits yet</div></div>
+  </div>
+
+  <!-- ===== STEP 2: SELECT CURRENCY ===== -->
+  <div id="dep-screen-2" class="content-wrap" style="display:none;">
+    <div id="dep-currency-screen">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px;">Select currency</div>
+      <div onclick="depSelectCurrency('USDT')" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;">
+        <div style="width:42px;height:42px;border-radius:50%;background:#26a17b;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;">₮</div>
+        <div><div style="font-size:15px;font-weight:700;">USDT</div><div style="font-size:11.5px;color:var(--muted);">2 networks available</div></div>
+        <div style="margin-left:auto;font-size:13px;color:var(--muted);" id="dep-usdt-equiv">~0.00</div>
+        <div style="color:var(--muted);">›</div>
+      </div>
+      <button class="btn-primary" onclick="depShowNetworkScreen()" style="background:var(--card2);color:var(--muted);margin-top:6px;">Cancel</button>
+    </div>
+
+    <!-- Network selection (shows after USDT selected) -->
+    <div id="dep-network-screen" style="display:none;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;cursor:pointer;" onclick="depBackToCurrency()">
+        <span style="font-size:20px;color:var(--muted);">‹</span>
+        <span style="font-size:13px;color:var(--muted);">Select network — <b style="color:#fff;" id="dep-sel-currency">USDT</b></span>
+      </div>
+      <div onclick="depSelectNetwork('BEP20')" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;">
+        <div style="width:42px;height:42px;border-radius:50%;background:#f3ba2f;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#000;">BEP</div>
+        <div><div style="font-size:15px;font-weight:700;">BEP20</div><div style="font-size:11.5px;color:var(--muted);">USDT (BEP 20)</div></div>
+        <div style="margin-left:auto;font-size:13px;color:var(--muted);" id="dep-bep20-amt">~0.00</div>
+      </div>
+      <div onclick="depSelectNetwork('TON')" style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;">
+        <div style="width:42px;height:42px;border-radius:50%;background:#0098ea;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;">TON</div>
+        <div><div style="font-size:15px;font-weight:700;">TON</div><div style="font-size:11.5px;color:var(--muted);">USDT (TON)</div></div>
+        <div style="margin-left:auto;font-size:13px;color:var(--muted);" id="dep-ton-net-amt">~0.00</div>
+      </div>
+      <button onclick="goPage('home')" style="width:100%;padding:15px;background:var(--card2);border:1px solid var(--border);border-radius:14px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 3: QR + ADDRESS ===== -->
+  <div id="dep-screen-3" class="content-wrap" style="display:none;">
+    <div style="background:#0d2010;border:1px solid #3fb950;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-size:13px;color:#3fb950;font-weight:600;">✅ Deposit request created</div>
+
+    <div style="font-size:20px;font-weight:800;text-align:center;margin-bottom:4px;">Send payment</div>
+    <div style="font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:20px;">Send the exact amount to the address below</div>
+
+    <!-- Deposit amount box -->
+    <div style="background:var(--card);border:2px solid var(--purple);border-radius:14px;padding:16px;margin-bottom:14px;">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Deposit amount</div>
+      <div id="dep-final-amount" style="font-size:22px;font-weight:800;color:var(--purple);">5 ₮</div>
+    </div>
+
+    <!-- QR Code -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:center;margin-bottom:14px;">
+      <canvas id="dep-qr-canvas" style="width:200px;height:200px;border-radius:8px;"></canvas>
+      <div id="dep-qr-fallback" style="display:none;word-break:break-all;font-size:10px;color:var(--muted);margin-top:8px;"></div>
+    </div>
+
+    <!-- Amount to send -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Amount to send</div>
+        <div id="dep-send-amount" style="font-size:15px;font-weight:800;">5.00 USDT_BEP20</div>
+      </div>
+      <div onclick="depCopyAmount()" style="width:38px;height:38px;background:var(--card2);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;">⧉</div>
+    </div>
+
+    <!-- Payment address -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;">
+      <div style="flex:1;margin-right:12px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Payment address</div>
+        <div id="dep-wallet-addr" style="font-size:11.5px;word-break:break-all;color:#c5b3ff;">0x878bf572b0b25ac2b82f513dbc5547e7ede0619c</div>
+      </div>
+      <div onclick="depCopyAddress()" style="width:38px;height:38px;background:var(--card2);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;">⧉</div>
+    </div>
+
+    <!-- Currency -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:13px;color:var(--muted);">Currency</span>
+      <span id="dep-currency-label" style="font-size:14px;font-weight:700;">USDT (BEP 20)</span>
+    </div>
+
+    <!-- Warning -->
+    <div style="background:rgba(255,180,0,.1);border:1px solid rgba(255,180,0,.3);border-radius:12px;padding:14px;margin-bottom:16px;font-size:12px;color:#ffd54f;line-height:1.6;">
+      ⚠️ Send the <b>exact amount</b> shown above in a single transaction. Any difference will prevent auto-detection.
+    </div>
+
+    <!-- Auto detection status -->
+    <div id="dep-wait-status" style="background:rgba(0,152,234,.1);border:1px solid rgba(0,152,234,.3);border-radius:12px;padding:16px;margin-bottom:8px;font-size:13px;color:#64b5f6;text-align:center;font-weight:600;">
+      ⏳ Scanning blockchain... Checking every 30 seconds
+    </div>
+    <div id="dep-progress-wrap" style="width:100%;height:4px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:16px;">
+      <div id="dep-prog-bar" style="height:100%;width:40%;background:#0098ea;border-radius:4px;animation:depPulse 2s ease-in-out infinite alternate;"></div>
+    </div>
+    <style>@keyframes depPulse{from{width:10%;opacity:.6}to{width:90%;opacity:1}}</style>
+
+    <button onclick="goPage('history')" style="width:100%;padding:14px;background:var(--grad-purple);border:none;border-radius:14px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Go to History</button>
+  </div>
+</div>
+
+<!-- ============ WITHDRAW PAGE ============ -->
+<div class="page" id="page-withdraw">
+  <div class="history-header">
+    <div class="back-btn" onclick="goPage('home')">‹</div>
+    <div class="history-title">Withdraw</div>
+  </div>
+  <div class="content-wrap">
+    <div class="plan-buy-card">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Network</div>
+      <select class="form-input" id="wit-method">
+        <option value="TRC20">₮ USDT (TRC20)</option>
+        <option value="BEP20">₮ USDT (BEP20)</option>
+      </select>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Wallet Address</div>
+      <input type="text" class="form-input" id="wit-phone" placeholder="Enter your wallet address">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Amount (USDT)</div>
+      <input type="number" class="form-input" id="wit-amount" placeholder="Min: $5" oninput="calcWit()">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:14px;">
+        <span>Fee: 2% · Min: $5</span><span id="wit-receive">You receive: $0.00</span>
+      </div>
+      <button class="btn-primary" onclick="submitWithdraw()">Confirm Withdrawal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GIFT BOX MODAL ============ -->
+<div class="modal-overlay" id="modal-gift">
+  <div class="modal-box">
+    <div class="modal-icon">🎁</div>
+    <div class="modal-title" id="gift-result-title">Open the chest!</div>
+    <div class="modal-desc" id="gift-result-desc">Tap below to reveal your prize</div>
+    <button class="modal-close-btn" onclick="openGift()" id="gift-action-btn">🎁 Open Now</button>
+  </div>
+</div>
+
+<!-- ============ BOTTOM NAV ============ -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="goPage('home')"><div class="nav-icon">🏠</div><span class="nav-label">Home</span></div>
+  <div class="nav-item" id="nav-stats" onclick="goPage('stats')"><div class="nav-icon">📈</div><span class="nav-label">Statistics</span></div>
+  <div class="nav-item" id="nav-history" onclick="goPage('history')"><div class="nav-icon">🧾</div><span class="nav-label">History</span></div>
+  <div class="nav-item" id="nav-referral" onclick="goPage('referral')"><div class="nav-icon">👥</div><span class="nav-label">Referrals</span></div>
+  <div class="nav-item" id="nav-profile" onclick="goPage('profile')"><div class="nav-icon">👤</div><span class="nav-label">Profile</span></div>
+</div>
+<script>
+/* ============================================
+   ICT AI — Complete App Logic
+   ============================================ */
+
+// ===== FIREBASE CONFIG =====
+var firebaseConfig = {
+  apiKey: "AIzaSyA2Uj_UQd0L9lFwcPuHJUsoS7aAXwIeZcQ",
+  authDomain: "ict-ai-9b375.firebaseapp.com",
+  databaseURL: "https://ict-ai-9b375-default-rtdb.firebaseio.com",
+  projectId: "ict-ai-9b375",
+  storageBucket: "ict-ai-9b375.firebasestorage.app",
+  messagingSenderId: "893163623880",
+  appId: "1:893163623880:web:01cbb8e8be937a99e2dcfd",
+  measurementId: "G-C4L3ZL3F9S"
+};
+try {
+  firebase.initializeApp(firebaseConfig);
+} catch(e) { console.error('Firebase init failed', e); }
+var db = firebase.database ? firebase.database() : null;
+
+// ===== TELEGRAM SETUP =====
+var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) { tg.expand(); tg.ready(); }
+var tgUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+var userId, userName, userPhoto;
+var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ?
+  tg.initDataUnsafe.start_param :
+  (new URLSearchParams(window.location.search).get('start') || null);
+
+if (tgUser && tgUser.id) {
+  userId = String(tgUser.id);
+  userName = ((tgUser.first_name||'') + (tgUser.last_name?' '+tgUser.last_name:'')).trim() || tgUser.username || 'User';
+  userPhoto = tgUser.photo_url || null;
+  localStorage.setItem('ict_uid', userId);
+  localStorage.setItem('ict_name', userName);
+  if (userPhoto) localStorage.setItem('ict_photo_'+userId, userPhoto);
+} else {
+  var storedId = localStorage.getItem('ict_uid');
+  if (!storedId || storedId === startParam) {
+    storedId = 'guest_' + Math.floor(1000000000 + Math.random()*9000000000);
+    localStorage.setItem('ict_uid', storedId);
+  }
+  userId = storedId;
+  userName = localStorage.getItem('ict_name') || 'Guest User';
+  userPhoto = localStorage.getItem('ict_photo_'+userId) || null;
+}
+if (startParam && userId === startParam) {
+  userId = tgUser&&tgUser.id ? String(tgUser.id) : 'guest_'+Math.floor(1000000000+Math.random()*9000000000);
+  localStorage.setItem('ict_uid', userId);
+}
+var refParam = (startParam && startParam !== userId) ? startParam : null;
+window.userId = userId;
+
+var userData = { balance:0, deposited:0, profit:0, referral_earnings:0, referral_count:0, profit_rate_hourly:0.012, stars:0 };
+var txList = [];
+var investList = [];
+var profitInterval = null;
+var noticeUnsub = null;
+
+// ===== NAVIGATION =====
+function goPage(name) {
+  var pg = document.getElementById('page-'+name);
+  if (!pg) return;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  pg.classList.add('active');
+  var nav = document.getElementById('nav-'+name);
+  if (nav) nav.classList.add('active');
+  window.scrollTo(0,0);
+  if (name === 'stats') loadStatistics();
+  if (name === 'history') renderHistory();
+  if (name === 'referral') renderReferralPage();
+  if (name === 'deposit') { if (typeof initDepositPage==='function') initDepositPage(); }
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+function showComingSoon() { showToast('🚧 Coming soon!'); }
+
+// ===== FORMAT HELPERS =====
+function fmt(n, dec) { dec = dec===undefined?2:dec; return '$' + (n||0).toFixed(dec); }
+function fmtUSDT(n, dec) { dec = dec===undefined?4:dec; return (n||0).toFixed(dec); }
+
+// ===== INIT USER =====
+async function initUser() {
+  try {
+    var snap = await db.ref('users/' + userId).once('value');
+    var existing = snap.val();
+    if (!existing) {
+      userData = {
+        name: userName, photo: userPhoto||null,
+        balance:0, deposited:0, profit:0, referral_earnings:0, referral_count:0,
+        referred_by: refParam || null, joined: Date.now(), first_deposit_done:false,
+        cashback_pct: 2
+      };
+      await db.ref('users/'+userId).set(userData);
+      if (refParam && refParam !== userId) creditReferrer(refParam);
+    } else {
+      userData = existing;
+      if (refParam && refParam !== userId && !existing.referred_by) {
+        await db.ref('users/'+userId).update({ referred_by: refParam });
+        userData.referred_by = refParam;
+        creditReferrer(refParam);
+      }
+      if (userPhoto && existing.photo !== userPhoto) {
+        db.ref('users/'+userId).update({ name:userName, photo:userPhoto });
+      }
+    }
+    renderAllUI();
+    listenUserData();
+    loadTransactions();
+    loadInvestments();
+    startProfitTicker();
+    var ls = document.getElementById('loading-screen');
+    if (ls) ls.style.display = 'none';
+  } catch(e) {
+    console.error(e);
+    var ls = document.getElementById('loading-screen');
+    if (ls) {
+      document.getElementById('load-bar').style.width = '100%';
+      setTimeout(function(){ ls.style.display = 'none'; }, 600);
+    }
+  }
+}
+
+async function creditReferrer(refId) {
+  try {
+    var dup = await db.ref('referral_ids/'+refId+'/'+userId).once('value');
+    if (dup.val()) return;
+    var refSnap = await db.ref('users/'+refId).once('value');
+    var rd = refSnap.val();
+    if (!rd) return;
+    await db.ref('users/'+refId).update({ referral_count:(rd.referral_count||0)+1 });
+    await db.ref('referrals/'+refId).push({ from:userId, from_name:userName, time:Date.now(), level:1 });
+    await db.ref('referral_ids/'+refId+'/'+userId).set({ time:Date.now(), name:userName });
+  } catch(e) {}
+}
+
+function listenUserData() {
+  db.ref('users/'+userId).on('value', function(snap) {
+    var d = snap.val();
+    if (d) { userData = d; renderAllUI(); }
+  });
+}
+
+// ===== RENDER ALL UI =====
+function renderAllUI() {
+  var name = 'ID: ' + userId;
+  ['h-username','s-username','p-username'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=name; });
+
+  var photo = userData.photo || userPhoto;
+  ['h-avatar','s-avatar','p-avatar'].forEach(function(id){
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (photo) el.innerHTML = '<img src="'+photo+'" onerror="this.parentElement.textContent=\'🤖\'">';
+    else el.textContent = '🤖';
+  });
+
+  var bal = fmtUSDT(userData.balance, 4);
+  ['h-balance','s-balance','p-balance'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=bal; });
+
+  var profitVal = userData.profit_balance || 0;
+  ['h-profit-amount','p-profit-amount'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent='$'+profitVal.toFixed(7); });
+
+  var starBonus = ((userData.stars || 0) / 100) * 0.00001; // প্রতি ১০০ star = +$0.00001/hr
+  var hourlyRate = (userData.balance||0) * (userData.profit_rate_hourly||0.012) + starBonus;
+  ['h-per-hour','p-per-hour'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=hourlyRate.toFixed(4); });
+  // Stars UI
+  var starsEl = document.getElementById('h-stars');
+  if (starsEl) starsEl.textContent = (userData.stars || 0);
+
+  // Invited by
+  if (userData.referred_by) {
+    db.ref('users/'+userData.referred_by).once('value').then(function(s){
+      var rn = s.val();
+      var name = rn ? (rn.name||'User') : userData.referred_by;
+      ['invited-by-name','invited-by-name2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=name; });
+      ['invited-by-row','invited-by-row2'].forEach(function(id){ var el=document.getElementById(id); if(el) el.style.display='block'; });
+    });
+  }
+
+  // Cashback
+  var cb = userData.cashback_pct !== undefined ? userData.cashback_pct : 2;
+  var cbEl = document.getElementById('cashback-pct');
+  if (cbEl && document.activeElement !== cbEl) cbEl.value = cb;
+  var cbCur = document.getElementById('cashback-current-val');
+  if (cbCur) cbCur.textContent = cb + '%';
+}
+
+// ===== PROFIT ACCUMULATION (per-second ticking using hourly rate) =====
+function startProfitTicker() {
+  if (profitInterval) clearInterval(profitInterval);
+  profitInterval = setInterval(function() {
+    if (!userData.balance) return;
+    var hourlyRate = userData.profit_rate_hourly || 0.012;
+    var starBonus = ((userData.stars || 0) / 100) * 0.00001;
+    var perSecond = (userData.balance * hourlyRate + starBonus) / 3600;
+    userData.profit_balance = (userData.profit_balance || 0) + perSecond;
+    var profitVal = userData.profit_balance;
+    ['h-profit-amount','p-profit-amount'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (el) el.textContent = '$' + profitVal.toFixed(7);
+    });
+  }, 1000);
+}
+
+async function claimAllProfit() {
+  var amount = userData.profit_balance || 0;
+  if (amount < 0.0000001) { showToast('⏳ No profit to claim yet'); return; }
+  var newBal = (userData.balance||0) + amount;
+  var newProfit = (userData.profit||0) + amount;
+  await db.ref('users/'+userId).update({ balance:newBal, profit:newProfit, profit_balance:0 });
+  userData.balance = newBal;
+  userData.profit = newProfit;
+  userData.profit_balance = 0;
+  await db.ref('transactions/'+userId).push({ type:'profit', amount:amount, status:'success', time:Date.now() });
+  renderAllUI();
+  showToast('✅ Claimed $' + amount.toFixed(7) + ' to balance!');
+}
+
+// ===== LIVE TICKER (top scroll) =====
+var tickerNames = ['Alex','Maria','John','Sara','Mike','Emma','Tom','Lisa','David','Anna','James','Sofia','Liam','Olivia','Noah','Helena','Bandit','Maksat','Jonah'];
+var tickerCoins = ['BTC','ETH','TRX','XRP','SOL','DOGE','BNB','TON','LTC'];
+function buildLiveTicker() {
+  var track = document.getElementById('live-ticker-track');
+  if (!track) return;
+  var items = '';
+  for (var i=0;i<10;i++) {
+    var name = tickerNames[Math.floor(Math.random()*tickerNames.length)];
+    var profit = (0.0001 + Math.random()*0.5).toFixed(4);
+    var coin = tickerCoins[Math.floor(Math.random()*tickerCoins.length)];
+    items += '<span class="ticker-item">💸 '+name+' — claimed profit '+profit+' ₮ <span style="opacity:.6">·</span></span>';
+  }
+  track.innerHTML = items + items;
+}
+buildLiveTicker();
+setInterval(buildLiveTicker, 60000);
+
+// ===== STATISTICS PAGE =====
+var statsInterval = null, statsAnimInterval = null;
+var cryptoList = [
+  {id:'bitcoin',sym:'BTC',color:'#F7931A'},{id:'ethereum',sym:'ETH',color:'#627EEA'},
+  {id:'tron',sym:'TRX',color:'#EF0027'},{id:'ripple',sym:'XRP',color:'#346AA9'},
+  {id:'litecoin',sym:'LTC',color:'#BFBBBB'},{id:'toncoin',sym:'TON',color:'#0098EA'},
+  {id:'dogecoin',sym:'DOGE',color:'#C3A634'},{id:'solana',sym:'SOL',color:'#9945FF'},
+  {id:'binancecoin',sym:'BNB',color:'#F3BA2F'},{id:'cardano',sym:'ADA',color:'#0033AD'},
+];
+var demoPrices = {
+  BTC:{price:104250,change:2.34}, ETH:{price:2890,change:1.87}, TRX:{price:0.2891,change:-0.75},
+  XRP:{price:2.341,change:3.29}, LTC:{price:98.40,change:4.53}, TON:{price:3.124,change:-1.20},
+  DOGE:{price:0.1823,change:0.95}, SOL:{price:172.40,change:2.10}, BNB:{price:645.20,change:1.45},
+  ADA:{price:0.7823,change:-0.62}
+};
+
+async function loadStatistics() {
+  startLSAnimate();
+  try {
+    var ids = cryptoList.map(function(c){return c.id;}).join(',');
+    var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids+'&vs_currencies=usd&include_24hr_change=true');
+    var data = await res.json();
+    cryptoList.forEach(function(c){ if(data[c.id]) demoPrices[c.sym]={price:data[c.id].usd, change:data[c.id].usd_24h_change||0}; });
+  } catch(e) {}
+  renderCryptoAnimate();
+}
+
+function startLSAnimate() {
+  if (statsAnimInterval) clearInterval(statsAnimInterval);
+  var longVal = 50.0;
+  function tick() {
+    if (!document.getElementById('page-stats').classList.contains('active')) return;
+    longVal += (Math.random()-0.5)*0.8;
+    if (longVal<42) longVal=42; if (longVal>58) longVal=58;
+    var shortVal = 100-longVal;
+    var le=document.getElementById('long-pct'), se=document.getElementById('short-pct');
+    var lb=document.getElementById('long-bar'), sb=document.getElementById('short-bar');
+    if(le) le.textContent=longVal.toFixed(2)+'%';
+    if(se) se.textContent=shortVal.toFixed(2)+'%';
+    if(lb) lb.style.width=longVal+'%';
+    if(sb) sb.style.width=shortVal+'%';
+  }
+  tick();
+  statsAnimInterval = setInterval(tick, 500);
+}
+
+function renderCryptoAnimate() {
+  var html = '';
+  cryptoList.forEach(function(c) {
+    var d = demoPrices[c.sym]; if (!d) return;
+    d.change += (Math.random()-0.5)*0.15;
+    d.price *= (1+(Math.random()-0.5)*0.0008);
+    var isLong = d.change>=0;
+    var priceStr = d.price>=1000 ? '$'+d.price.toLocaleString('en-US',{maximumFractionDigits:0}) :
+                    d.price>=1 ? '$'+d.price.toFixed(3) : '$'+d.price.toFixed(4);
+    html += '<div class="coin-card">'+
+      '<div class="coin-icon-circle" style="background:'+c.color+'22;border:2px solid '+c.color+';color:'+c.color+';">'+c.sym.charAt(0)+'</div>'+
+      '<div><div class="coin-name">'+c.sym+'</div><div class="coin-price">'+priceStr+'</div></div>'+
+      '<div class="coin-pct '+(isLong?'pos':'neg')+'">'+(d.change>=0?'+':'')+d.change.toFixed(2)+'%</div>'+
+      '<div class="ls-tag '+(isLong?'long':'short')+'">'+(isLong?'LONG':'SHORT')+'</div></div>';
+  });
+  var el = document.getElementById('crypto-list');
+  if (el) el.innerHTML = html;
+  setTimeout(function(){ if(document.getElementById('page-stats').classList.contains('active')) renderCryptoAnimate(); }, 1500);
+}
+
+// ===== DEPOSIT =====
+var DEP_BEP20_ADDR = '0x878bf572b0b25ac2b82f513dbc5547e7ede0619c';
+var DEP_TON_ADDR   = 'UQDiMBSw6zTInbIKC3P47KAdmooexu07_WV4h2ekdeeOpDtu';
+var depCurrentStep = 1;
+var depSelectedCurrency = 'USDT';
+var depSelectedNetwork  = 'BEP20';
+var depPeriodDays = 30;
+var DEP_RATE = 0.012;
+var BSCSCAN_KEY = 'DKAPNHH5IQVXE76MDV9JZZ82JTSCX7YWIN';
+var USDT_BEP20_CONTRACT = '0x55d398326f99059fF775485246999027B3197955';
+var depPollInterval = null;
+var depUniqueAmount = 0;
+var depPendingKey = null;
+
+// ===== অটো পেমেন্ট ডিটেকশন =====
+function depGenerateUniqueAmount(base) {
+  // ইউজারের আইডি থেকে ছোট ইউনিক ডেসিমাল বানানো যাতে কার পেমেন্ট কার বোঝা যায়
+  var micro = (parseInt(userId.replace(/\D/g,'').slice(-4)||'1234') % 9000 + 1000) / 1000000;
+  return parseFloat((base + micro).toFixed(6));
+}
+
+async function depStartPolling(expectedAmount, depKey) {
+  depPendingKey = depKey;
+  depUniqueAmount = expectedAmount;
+  if (depPollInterval) clearInterval(depPollInterval);
+
+  // শুরুতেই একবার চেক করা
+  await depCheckPayment(expectedAmount, depKey);
+
+  // প্রতি ৩০ সেকেন্ডে চেক
+  depPollInterval = setInterval(async function() {
+    await depCheckPayment(expectedAmount, depKey);
+  }, 30000);
+}
+
+async function depCheckPayment(expectedAmount, depKey) {
+  try {
+    var url = 'https://api.etherscan.io/v2/api?chainid=56'
+      + '&module=account&action=tokentx'
+      + '&contractaddress=' + USDT_BEP20_CONTRACT
+      + '&address=' + DEP_BEP20_ADDR
+      + '&sort=desc&apikey=' + BSCSCAN_KEY;
+
+    var res = await fetch(url);
+    var data = await res.json();
+    if (!data.result || data.status !== '1') return;
+
+    var now = Math.floor(Date.now() / 1000);
+    var recentTx = data.result.filter(function(tx) {
+      return (now - parseInt(tx.timeStamp)) < 3600; // শেষ ১ ঘণ্টার ট্রানজেকশন
+    });
+
+    for (var i = 0; i < recentTx.length; i++) {
+      var tx = recentTx[i];
+      var txAmount = parseFloat(tx.value) / 1e18; // USDT 18 decimals on BSC
+
+      // Firebase এ দেখা এই txHash আগে প্রসেস হয়েছে কিনা
+      var alreadySnap = await db.ref('processed_tx/' + tx.hash).once('value');
+      if (alreadySnap.val()) continue;
+
+      // Amount মিলছে কিনা (±0.002 tolerance)
+      if (Math.abs(txAmount - expectedAmount) <= 0.002) {
+        // পেমেন্ট পাওয়া গেছে!
+        await depConfirmPayment(txAmount, tx.hash, depKey);
+        return;
+      }
+    }
+
+    // স্ট্যাটাস আপডেট করা (waiting...)
+    var waitEl = document.getElementById('dep-wait-status');
+    if (waitEl) {
+      var checked = new Date().toLocaleTimeString();
+      waitEl.textContent = '🔍 Scanning blockchain... Last checked: ' + checked;
+    }
+  } catch(e) {
+    console.error('BSCScan poll error:', e);
+  }
+}
+
+async function depConfirmPayment(amount, txHash, depKey) {
+  if (depPollInterval) { clearInterval(depPollInterval); depPollInterval = null; }
+
+  // txHash মার্ক করা যাতে দুইবার ক্রেডিট না হয়
+  await db.ref('processed_tx/' + txHash).set({ time: Date.now(), user: userId, amount: amount });
+
+  // ব্যালেন্স আপডেট
+  var bonus = userData.first_deposit_done ? 0 : amount * 0.2;
+  var totalAdd = amount + bonus;
+  var newBal = (userData.balance || 0) + totalAdd;
+  var newDep = (userData.deposited || 0) + amount;
+
+  await db.ref('users/' + userId).update({
+    balance: newBal,
+    deposited: newDep,
+    first_deposit_done: true,
+    profit_rate_hourly: newBal >= 1000 ? 0.035/24 : 0.012
+  });
+
+  // ডিপোজিট রেকর্ড সেভ
+  await db.ref('deposits/' + userId + '/' + depKey).update({
+    status: 'completed', txHash: txHash, confirmed_amount: amount, confirmed_time: Date.now()
+  });
+
+  // ট্রানজেকশন হিস্ট্রি
+  await db.ref('transactions/' + userId).push({
+    type: 'deposit', amount: amount, status: 'completed',
+    txHash: txHash, time: Date.now()
+  });
+
+  if (bonus > 0) {
+    await db.ref('transactions/' + userId).push({
+      type: 'bonus', amount: bonus, status: 'success',
+      note: 'First deposit bonus +20%', time: Date.now()
+    });
+  }
+
+  userData.balance = newBal;
+  userData.deposited = newDep;
+  renderAllUI();
+
+  // progress bar বন্ধ ও status confirmed দেখানো
+  var ws = document.getElementById('dep-wait-status');
+  if (ws) { ws.style.background='rgba(63,185,80,.15)'; ws.style.borderColor='#3fb950'; ws.style.color='#3fb950'; ws.textContent='✅ Payment Confirmed! Crediting your balance...'; }
+  var pw = document.getElementById('dep-progress-wrap');
+  if (pw) { pw.querySelector('div').style.animation='none'; pw.querySelector('div').style.width='100%'; pw.querySelector('div').style.background='#3fb950'; }
+
+  // সাফল্যের বার্তা
+  setTimeout(function(){
+    var screen3 = document.getElementById('dep-screen-3');
+    if (screen3) {
+      screen3.innerHTML = '<div style="text-align:center;padding:40px 20px;">'
+        + '<div style="font-size:70px;margin-bottom:16px;">✅</div>'
+        + '<div style="font-size:22px;font-weight:800;color:#3fb950;margin-bottom:10px;">Payment Confirmed!</div>'
+        + '<div style="font-size:15px;color:var(--muted);margin-bottom:8px;">+' + amount.toFixed(4) + ' USDT credited to your balance</div>'
+        + (bonus > 0 ? '<div style="background:rgba(255,215,0,.1);border:1px solid rgba(255,215,0,.3);border-radius:12px;padding:12px;font-size:14px;color:#FFD700;margin-bottom:16px;">🎁 First Deposit Bonus: +' + bonus.toFixed(4) + ' USDT Added!</div>' : '<div style="margin-bottom:16px;"></div>')
+        + '<div style="font-size:10px;color:var(--muted);word-break:break-all;margin-bottom:24px;padding:10px;background:var(--card2);border-radius:8px;">TxHash: ' + txHash + '</div>'
+        + '<button class="btn-primary" onclick="goPage(\'home\')">🏠 Go to Home</button></div>';
+    }
+  }, 1000);
+  showToast('🎉 Payment confirmed! +' + totalAdd.toFixed(4) + ' USDT added!');
+}
+
+function depGoBack() {
+  if (depCurrentStep === 3) { depSetStep(2); return; }
+  if (depCurrentStep === 2) { depSetStep(1); return; }
+  goPage('home');
+}
+
+function depSetStep(n) {
+  depCurrentStep = n;
+  [1,2,3].forEach(function(i){
+    document.getElementById('dep-screen-'+i).style.display = (i===n)?'':'none';
+    var el = document.getElementById('dep-step-'+i);
+    if (!el) return;
+    if (i < n) { el.style.background='#3fb950'; el.style.color='#fff'; el.textContent=(i===3?'✓':i); }
+    else if (i === n) { el.style.background='var(--purple)'; el.style.color='#fff'; el.textContent=(i===3?'✓':i); }
+    else { el.style.background='var(--border)'; el.style.color='var(--muted)'; el.textContent=(i===3?'✓':i); }
+  });
+}
+
+function depCalcProfit() {
+  var amt = parseFloat(document.getElementById('dep-amount').value)||0;
+  var box = document.getElementById('dep-calc-box');
+  if (amt < 3) { box.style.display='none'; return; }
+  box.style.display='block';
+  var dailyRate = DEP_RATE * 24;
+  var perDay = amt * dailyRate;
+  var perWeek = perDay * 7;
+  var perMonth = perDay * 30;
+  var perYear  = perDay * 365;
+  var earn = perDay * depPeriodDays;
+  document.getElementById('dep-earn-big').textContent   = '+' + earn.toFixed(4) + ' USDT';
+  document.getElementById('dep-per-day').textContent    = '+' + perDay.toFixed(4) + ' USDT';
+  document.getElementById('dep-per-week').textContent   = '+' + perWeek.toFixed(4) + ' USDT';
+  document.getElementById('dep-per-month').textContent  = '+' + perMonth.toFixed(4) + ' USDT';
+  document.getElementById('dep-per-year').textContent   = '+' + perYear.toFixed(4) + ' USDT';
+  var amt2 = amt; // approx equiv
+  document.getElementById('dep-usdt-equiv').textContent = '~' + amt2.toFixed(6);
+  document.getElementById('dep-usdc-equiv').textContent = '~' + amt2.toFixed(8);
+  document.getElementById('dep-sol-equiv').textContent  = '~' + (amt2/168).toFixed(8);
+  document.getElementById('dep-ton-equiv').textContent  = '~' + (amt2/3.15).toFixed(8);
+  document.getElementById('dep-bep20-amt').textContent  = '~' + amt2.toFixed(6);
+  document.getElementById('dep-ton-net-amt').textContent= '~' + (amt2/3.15).toFixed(6);
+}
+
+function depSelectPeriod(days) {
+  depPeriodDays = days;
+  [1,7,30,90,365].forEach(function(d){
+    var b = document.getElementById('dep-p-'+d);
+    if (!b) return;
+    if (d===days) { b.style.background='var(--purple)'; b.style.color='#fff'; }
+    else { b.style.background='var(--border)'; b.style.color='var(--muted)'; }
+  });
+  depCalcProfit();
+}
+
+function depStep1Next() {
+  var amt = parseFloat(document.getElementById('dep-amount').value);
+  if (!amt || amt < 3) { showToast('❌ Minimum deposit is 3 USDT'); return; }
+  depSetStep(2);
+  depShowCurrencyScreen();
+}
+
+function depShowCurrencyScreen() {
+  document.getElementById('dep-currency-screen').style.display = '';
+  document.getElementById('dep-network-screen').style.display  = 'none';
+}
+
+function depSelectCurrency(cur) {
+  depSelectedCurrency = cur;
+  if (cur === 'USDT') {
+    document.getElementById('dep-sel-currency').textContent = 'USDT';
+    document.getElementById('dep-currency-screen').style.display = 'none';
+    document.getElementById('dep-network-screen').style.display  = '';
+  } else {
+    depSelectedNetwork = cur;
+    depShowStep3(cur);
+  }
+}
+
+function depBackToCurrency() {
+  document.getElementById('dep-currency-screen').style.display = '';
+  document.getElementById('dep-network-screen').style.display  = 'none';
+}
+
+function depSelectNetwork(net) {
+  depSelectedNetwork = net;
+  depShowStep3(net);
+}
+
+function depShowNetworkScreen() { goPage('home'); }
+
+function depShowStep3(net) {
+  var baseAmt = parseFloat(document.getElementById('dep-amount').value)||0;
+  var uniqueAmt = depGenerateUniqueAmount(baseAmt);
+  depUniqueAmount = uniqueAmt;
+
+  var addr  = (net==='BEP20') ? DEP_BEP20_ADDR : DEP_TON_ADDR;
+  var label = (net==='BEP20') ? 'USDT (BEP 20)' : (net==='TON') ? 'USDT (TON)' : net;
+
+  document.getElementById('dep-final-amount').textContent = uniqueAmt.toFixed(6) + ' ₮';
+  document.getElementById('dep-send-amount').textContent  = uniqueAmt.toFixed(6) + ' USDT_' + net;
+  document.getElementById('dep-wallet-addr').textContent  = addr;
+  document.getElementById('dep-currency-label').textContent = label;
+  document.getElementById('dep-wait-status').textContent = '⏳ Waiting for payment...';
+
+  // Firebase এ pending deposit সেভ করা
+  var depKey = Date.now();
+  depPendingKey = depKey;
+  if (db) {
+    db.ref('deposits/' + userId + '/' + depKey).set({
+      amount: uniqueAmt, base_amount: baseAmt, method: net,
+      currency: depSelectedCurrency, status: 'pending',
+      user_name: userName, user_id: userId, time: depKey
+    });
+  }
+
+  depDrawQR(addr + '?amount=' + uniqueAmt);
+  depSetStep(3);
+
+  // অটো পেমেন্ট চেক শুরু (শুধু BEP20 এর জন্য)
+  if (net === 'BEP20') {
+    depStartPolling(uniqueAmt, depKey);
+  }
+}
+
+function depDrawQR(addr, amt) {
+  var canvas = document.getElementById('dep-qr-canvas');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  canvas.width = 200; canvas.height = 200;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,200,200);
+  ctx.fillStyle = '#1a1a2a';
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'center';
+  // Draw placeholder QR pattern
+  var seed = addr.split('').reduce(function(a,c){ return a+c.charCodeAt(0); },0);
+  var size = 20;
+  var cell = Math.floor(200/size);
+  for (var r=0; r<size; r++) {
+    for (var c2=0; c2<size; c2++) {
+      var v = ((seed * (r+1) * (c2+1)) ^ (r*37+c2*53)) % 3;
+      // finder pattern corners
+      if ((r<7&&c2<7)||(r<7&&c2>=size-7)||(r>=size-7&&c2<7)) {
+        var inCorner = (r<7&&c2<7)?(r===0||r===6||c2===0||c2===6||( r>=2&&r<=4&&c2>=2&&c2<=4)):
+          (r<7&&c2>=size-7)?(r===0||r===6||c2===size-1||c2===size-7||(r>=2&&r<=4&&c2>=size-5&&c2<=size-3)):
+          (r===size-1||r===size-7||c2===0||c2===6||(r>=size-5&&r<=size-3&&c2>=2&&c2<=4));
+        ctx.fillStyle = inCorner ? '#000' : '#fff';
+      } else {
+        ctx.fillStyle = v===0 ? '#000' : '#fff';
+      }
+      ctx.fillRect(c2*cell, r*cell, cell, cell);
+    }
+  }
+  document.getElementById('dep-qr-fallback').textContent = addr;
+}
+
+function depCopyAmount() {
+  var t = document.getElementById('dep-send-amount').textContent;
+  navigator.clipboard ? navigator.clipboard.writeText(t) : depFallbackCopy(t);
+  showToast('✅ Amount copied!');
+}
+function depCopyAddress() {
+  var t = document.getElementById('dep-wallet-addr').textContent;
+  navigator.clipboard ? navigator.clipboard.writeText(t) : depFallbackCopy(t);
+  showToast('✅ Address copied!');
+}
+function depFallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+async function submitDeposit() {
+  var amount = parseFloat(document.getElementById('dep-amount').value);
+  var txid   = document.getElementById('dep-txid').value.trim();
+  if (!amount || amount < 3) { showToast('❌ Minimum deposit is 3 USDT'); return; }
+  if (!txid) { showToast('❌ TxHash দিন'); return; }
+  var depKey = Date.now();
+  if (db) {
+    await db.ref('deposits/'+userId+'/'+depKey).set({
+      amount:amount, method:depSelectedNetwork, currency:depSelectedCurrency,
+      txid:txid, status:'pending_review',
+      user_name:userName, user_id:userId, time:depKey
+    });
+    await db.ref('transactions/'+userId).push({
+      type:'deposit', amount:amount, method:depSelectedNetwork,
+      status:'pending', time:depKey
+    });
+  }
+  document.getElementById('dep-amount').value = '';
+  document.getElementById('dep-txid').value   = '';
+  showToast('✅ Deposit submitted! Awaiting confirmation.');
+  goPage('home');
+}
+
+// ডিপোজিট পেজ খোলার সময় init
+function initDepositPage() {
+  depSetStep(1);
+  depCalcProfit();
+  // Recent deposits লোড করা
+  if (db) {
+    db.ref('transactions/'+userId).orderByChild('type').equalTo('deposit').once('value', function(snap){
+      var list = [];
+      snap.forEach(function(c){ list.push(c.val()); });
+      list.sort(function(a,b){ return b.time-a.time; });
+      var html = '';
+      if (list.length === 0) {
+        html = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px;">No deposits yet</div>';
+      } else {
+        list.slice(0,5).forEach(function(tx){
+          var d = new Date(tx.time);
+          var ds = d.getDate()+'.'+(d.getMonth()+1)+' '+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();
+          var st = tx.status==='completed'?'<span style="color:#3fb950;font-weight:700;">Completed</span>':'<span style="color:#f85149;font-size:11px;">status_expired</span>';
+          html += '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;">'
+            +'<div style="width:38px;height:38px;background:rgba(63,185,80,.18);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;">⬇️</div>'
+            +'<div><div style="font-size:14px;font-weight:700;">+'+(tx.amount||0).toFixed(2)+' ₮</div><div style="font-size:11px;color:var(--muted);">'+ds+'</div></div>'
+            +'<div style="margin-left:auto;">'+st+'</div></div>';
+        });
+      }
+      document.getElementById('dep-recent-list').innerHTML = html;
+    });
+  }
+}
+
+// ===== WITHDRAW =====
+function calcWit() {
+  var amt = parseFloat(document.getElementById('wit-amount').value)||0;
+  var net = amt*0.98;
+  document.getElementById('wit-receive').textContent = 'You receive: $'+net.toFixed(4);
+}
+async function submitWithdraw() {
+  var amount = parseFloat(document.getElementById('wit-amount').value);
+  var method = document.getElementById('wit-method').value;
+  var phone = document.getElementById('wit-phone').value.trim();
+  if (!amount || amount<5) { showToast('❌ Minimum withdrawal is $5'); return; }
+  if (!phone) { showToast('❌ Enter wallet address'); return; }
+  if (amount > (userData.balance||0)) { showToast('❌ Insufficient balance!'); return; }
+  var fee = amount*0.02, net = amount-fee, now = Date.now();
+  var newBal = (userData.balance||0)-amount;
+  await db.ref('withdrawals/'+userId).push({ amount:amount, method:method, phone:phone, fee:fee, net_amount:net, status:'pending', time:now, user_name:userName });
+  await db.ref('transactions/'+userId).push({ type:'withdraw', amount:amount, method:method, status:'pending', time:now });
+  await db.ref('users/'+userId).update({ balance:newBal });
+  userData.balance = newBal;
+  renderAllUI();
+  document.getElementById('wit-amount').value=''; document.getElementById('wit-phone').value='';
+  showToast('⏳ Withdraw requested!');
+  goPage('home');
+}
+
+// ===== TRANSACTIONS / HISTORY =====
+function loadTransactions() {
+  db.ref('transactions/'+userId).on('value', function(snap) {
+    var list = [];
+    var data = snap.val();
+    if (data) { Object.keys(data).forEach(function(k){ var v=data[k]; v.id=k; list.push(v); }); list.sort(function(a,b){return (b.time||0)-(a.time||0);}); }
+    txList = list.slice(0,50);
+    if (document.getElementById('page-history').classList.contains('active')) renderHistory();
+  });
+}
+
+function renderHistory() {
+  var el = document.getElementById('history-list');
+  if (!txList.length) { el.innerHTML = '<div class="empty-state">No transactions yet</div>'; return; }
+  var icons = { deposit:'💰', withdraw:'💸', profit:'📈', bonus:'🎁', referral:'👥' };
+  var labels = { deposit:'Deposit', withdraw:'Withdrawal', profit:'Profit Claim', bonus:'Bonus', referral:'Referral Bonus' };
+  el.innerHTML = txList.map(function(tx) {
+    var sign = (tx.type==='withdraw') ? '-' : '+';
+    var cls = (tx.type==='withdraw') ? 'neg' : 'pos';
+    var date = new Date(tx.time||Date.now()).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}) + ', ' + new Date(tx.time||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+    var statusTxt = tx.status==='pending' ? 'Pending' : (tx.status==='success'||tx.status==='approved'||tx.status==='paid' ? 'Approved' : tx.status||'');
+    var extra = tx.txid ? tx.txid.substring(0,20)+'...' : (tx.phone ? tx.phone.substring(0,20)+'...' : '');
+    return '<div class="tx-card">'+
+      '<div class="tx-icon '+(tx.type||'profit')+'">'+(icons[tx.type]||'💱')+'</div>'+
+      '<div style="flex:1;"><div class="tx-title">'+(labels[tx.type]||tx.type)+'</div><div class="tx-date">'+date+'</div>'+
+      (extra?'<div class="tx-extra">'+extra+'</div>':'')+
+      (tx.status?'<div class="tx-extra" style="color:var(--gold)">'+statusTxt+'</div>':'')+'</div>'+
+      '<div class="tx-amount '+cls+'">'+sign+fmtUSDT(tx.amount,tx.type==='profit'?8:2)+' ₮</div>'+
+    '</div>';
+  }).join('');
+}
+
+// ===== INVESTMENTS (Plans) =====
+function loadInvestments() {
+  db.ref('investments/'+userId).on('value', function(snap) {
+    var list = [];
+    var data = snap.val();
+    if (data) { Object.keys(data).forEach(function(k){ var v=data[k]; v.id=k; list.push(v); }); }
+    investList = list.filter(function(i){ return i.status==='active'; });
+  });
+}
+
+// ===== REFERRAL PAGE =====
+function renderReferralPage() {
+  var link = 'https://t.me/ictai_bot?start=' + userId;
+  document.getElementById('ref-link-text').textContent = link;
+  document.getElementById('ref-total').textContent = userData.referral_count || 0;
+  document.getElementById('ref-earned').textContent = fmtUSDT(userData.referral_earnings, 5);
+  document.getElementById('ref-refback').textContent = fmtUSDT(userData.refback_paid||0, 7);
+
+  db.ref('referrals/'+userId).once('value').then(function(snap) {
+    var data = snap.val(); var list = [];
+    if (data) Object.keys(data).forEach(function(k){ var v=data[k]; v.id=k; list.push(v); });
+    var lv1 = list.filter(function(r){ return (r.level||1)===1; }).length;
+    var lv2 = list.filter(function(r){ return r.level===2; }).length;
+    var lv3 = list.filter(function(r){ return r.level===3; }).length;
+    document.getElementById('ref-lv1').textContent = lv1;
+    document.getElementById('ref-lv2').textContent = lv2;
+    document.getElementById('ref-lv3').textContent = lv3;
+    window.refListFull = list;
+    renderMyReferrals(1);
+    renderAchievements(list.length);
+  });
+}
+
+window.currentRefLevel = 1;
+function cycleRefLevel() {
+  window.currentRefLevel = window.currentRefLevel >= 3 ? 1 : window.currentRefLevel+1;
+  document.getElementById('myref-level-num').textContent = window.currentRefLevel;
+  renderMyReferrals(window.currentRefLevel);
+}
+
+function renderMyReferrals(level) {
+  var list = (window.refListFull||[]).filter(function(r){ return (r.level||1)===level; });
+  var el = document.getElementById('myref-list');
+  if (!list.length) { el.innerHTML = '<div class="empty-state">No referrals at this level yet</div>'; return; }
+  var colors = ['#7c4dff','#ff4d8d','#448aff','#3fb950','#ffb300'];
+  el.innerHTML = list.map(function(r,i) {
+    var name = r.from_name || 'User';
+    var initial = name.charAt(0).toUpperCase();
+    var color = colors[i%colors.length];
+    var date = new Date(r.time||Date.now()).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    return '<div class="ref-user-row">'+
+      '<div class="ref-user-avatar" style="background:'+color+'">'+initial+'</div>'+
+      '<div><div class="ref-user-name">'+name+'</div><div class="ref-user-date done">'+date+'</div></div>'+
+      '<div class="level-tag">L'+level+'</div></div>';
+  }).join('');
+}
+
+function renderAchievements(count) {
+  var achievements = [
+    {name:'First Referral', need:1, bonus:30},
+    {name:'Second Referral', need:2, bonus:30},
+    {name:'Third Referral', need:3, bonus:20},
+    {name:'Five Referrals', need:5, bonus:50},
+    {name:'Ten Referrals', need:10, bonus:100},
+  ];
+  var el = document.getElementById('achieve-list');
+  el.innerHTML = achievements.map(function(a) {
+    var done = count >= a.need;
+    return '<div class="achieve-item">'+
+      '<div class="achieve-icon">'+(done?'✅':'🔒')+'</div>'+
+      '<div style="flex:1;"><div class="achieve-name">'+a.name+'</div><div class="achieve-progress">'+Math.min(count,a.need)+'/'+a.need+' Referrals</div></div>'+
+      (done?'<div class="achieve-claimed">Claimed</div><div class="achieve-bonus">+'+a.bonus+'</div>':'<div class="achieve-progress">Locked</div>')+
+    '</div>';
+  }).join('');
+}
+
+function copyRefLink() {
+  var link = document.getElementById('ref-link-text').textContent;
+  navigator.clipboard.writeText(link).catch(function(){});
+  showToast('✅ Link copied!');
+}
+function shareRefTelegram() {
+  var link = document.getElementById('ref-link-text').textContent;
+  var text = encodeURIComponent('💰 Join ICT AI and earn daily with AI-powered trading!');
+  window.open('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+text, '_blank');
+}
+
+async function saveCashback() {
+  var pct = parseFloat(document.getElementById('cashback-pct').value);
+  if (isNaN(pct) || pct<0 || pct>10) { showToast('❌ Enter a value between 0-10'); return; }
+  await db.ref('users/'+userId).update({ cashback_pct: pct });
+  userData.cashback_pct = pct;
+  document.getElementById('cashback-current-val').textContent = pct + '%';
+  showToast('✅ Cashback updated to ' + pct + '%');
+}
+
+// ===== NOTIFICATIONS TOGGLE =====
+function toggleNotif() {
+  ['notif-toggle','notif-toggle2'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.classList.toggle('on');
+  });
+}
+
+// ===== GIFT BOX =====
+// ===== GIFT BOX — দিনে ৫টা, Stars only, ২৪h রিসেট =====
+var GIFT_DAILY_LIMIT = 5;
+
+function getTodayKey() {
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+
+async function getGiftState() {
+  if (!db) return { count: 0, nextReset: 0 };
+  var snap = await db.ref('gift_state/' + userId).once('value');
+  var val = snap.val();
+  if (!val || val.day !== getTodayKey()) {
+    // নতুন দিন — রিসেট করা
+    var state = { day: getTodayKey(), opened: 0, nextReset: getNextMidnight() };
+    await db.ref('gift_state/' + userId).set(state);
+    return state;
+  }
+  return val;
+}
+
+function getNextMidnight() {
+  var d = new Date();
+  d.setHours(24, 0, 0, 0);
+  return d.getTime();
+}
+
+async function updateGiftBadge() {
+  var state = await getGiftState();
+  var remaining = GIFT_DAILY_LIMIT - (state.opened || 0);
+  var gc = document.getElementById('gift-count');
+  if (gc) gc.textContent = Math.max(0, remaining);
+}
+
+function openGiftModal() {
+  document.getElementById('modal-gift').classList.add('show');
+  renderGiftModal();
+}
+
+async function renderGiftModal() {
+  var state = await getGiftState();
+  var remaining = GIFT_DAILY_LIMIT - (state.opened || 0);
+  var titleEl = document.getElementById('gift-result-title');
+  var descEl  = document.getElementById('gift-result-desc');
+  var btnEl   = document.getElementById('gift-action-btn');
+
+  if (remaining <= 0) {
+    // সব বক্স খোলা হয়ে গেছে
+    var msLeft = state.nextReset - Date.now();
+    var hLeft  = Math.floor(msLeft / 3600000);
+    var mLeft  = Math.floor((msLeft % 3600000) / 60000);
+    titleEl.textContent = '⏰ আজকের বক্স শেষ!';
+    descEl.textContent  = hLeft + ' ঘণ্টা ' + mLeft + ' মিনিট পরে নতুন বক্স পাবেন।';
+    btnEl.textContent   = 'বন্ধ করুন';
+    btnEl.onclick       = closeGiftModal;
+    return;
+  }
+
+  titleEl.textContent = '🎁 বাকি আছে ' + remaining + 'টি বক্স!';
+  descEl.textContent  = 'খুলুন এবং Stars জিতুন!';
+  btnEl.textContent   = '🎁 এখন খুলুন';
+  btnEl.onclick       = doOpenGift;
+}
+
+async function doOpenGift() {
+  var state = await getGiftState();
+  var remaining = GIFT_DAILY_LIMIT - (state.opened || 0);
+  if (remaining <= 0) { renderGiftModal(); return; }
+
+  // শুধু Stars পুরস্কার
+  var starPrizes = [10, 15, 20, 25, 50];
+  var stars = starPrizes[Math.floor(Math.random() * starPrizes.length)];
+
+  // Firebase এ সেভ করা
+  var newOpened = (state.opened || 0) + 1;
+  var newStars = (userData.stars || 0) + stars;
+  await db.ref('gift_state/' + userId).update({ opened: newOpened });
+  await db.ref('users/' + userId).update({ stars: newStars });
+  await db.ref('transactions/' + userId).push({
+    type: 'bonus', stars: stars, status: 'success',
+    note: 'Gift box — ⭐ ' + stars + ' Stars', time: Date.now()
+  });
+  userData.stars = newStars;
+
+  // UI আপডেট
+  var titleEl = document.getElementById('gift-result-title');
+  var descEl  = document.getElementById('gift-result-desc');
+  var btnEl   = document.getElementById('gift-action-btn');
+
+  titleEl.textContent = '⭐ অভিনন্দন!';
+  descEl.innerHTML    = '<b style="font-size:28px;color:#FFD700;">+' + stars + ' ⭐</b><br>Telegram Stars আপনার অ্যাকাউন্টে যোগ হয়েছে!';
+
+  var leftNow = GIFT_DAILY_LIMIT - newOpened;
+  if (leftNow > 0) {
+    btnEl.textContent = 'আরেকটি খুলুন (' + leftNow + ' বাকি)';
+    btnEl.onclick = doOpenGift;
+  } else {
+    btnEl.textContent = 'দারুণ! 🎉';
+    btnEl.onclick = closeGiftModal;
+  }
+
+  updateGiftBadge();
+}
+
+function closeGiftModal() { document.getElementById('modal-gift').classList.remove('show'); }
+
+// ===== TRANSFER — মেইন ব্যালেন্স থেকে অন্য ইউজারকে পাঠানো =====
+function openTransferModal() {
+  var m = document.getElementById('modal-transfer');
+  if (!m) {
+    // মডাল তৈরি করা
+    m = document.createElement('div');
+    m.id = 'modal-transfer';
+    m.className = 'modal-overlay';
+    m.innerHTML = '<div class="modal-box" style="max-width:340px;">'
+      + '<div class="modal-title">💸 Transfer</div>'
+      + '<div class="modal-desc">অন্য ইউজারের Telegram ID বা ICT AI ID দিন</div>'
+      + '<input type="text" id="tr-to-id" placeholder="Receiver ID..." style="width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:#fff;font-size:14px;outline:none;margin-bottom:10px;">'
+      + '<input type="number" id="tr-amount" placeholder="পরিমাণ (USDT)..." style="width:100%;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:#fff;font-size:14px;outline:none;margin-bottom:14px;">'
+      + '<div id="tr-status" style="font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin-bottom:10px;"></div>'
+      + '<button class="btn-primary" onclick="doTransfer()" style="margin-bottom:10px;">পাঠান</button>'
+      + '<button onclick="document.getElementById(\'modal-transfer\').classList.remove(\'show\')" style="width:100%;padding:12px;background:var(--card2);border:1px solid var(--border);border-radius:12px;color:var(--muted);font-size:14px;cursor:pointer;">বাতিল</button>'
+      + '</div>';
+    document.body.appendChild(m);
+  }
+  document.getElementById('tr-to-id').value = '';
+  document.getElementById('tr-amount').value = '';
+  document.getElementById('tr-status').textContent = '';
+  m.classList.add('show');
+}
+
+async function doTransfer() {
+  var toId  = document.getElementById('tr-to-id').value.trim();
+  var amt   = parseFloat(document.getElementById('tr-amount').value);
+  var stEl  = document.getElementById('tr-status');
+
+  if (!toId) { stEl.style.color='#f85149'; stEl.textContent='❌ Receiver ID দিন'; return; }
+  if (!amt || amt < 1) { stEl.style.color='#f85149'; stEl.textContent='❌ সর্বনিম্ন 1 USDT'; return; }
+  if ((userData.balance || 0) < amt) { stEl.style.color='#f85149'; stEl.textContent='❌ পর্যাপ্ত ব্যালেন্স নেই'; return; }
+  if (toId === userId) { stEl.style.color='#f85149'; stEl.textContent='❌ নিজেকে পাঠানো যাবে না'; return; }
+
+  stEl.style.color='#64b5f6'; stEl.textContent='⏳ চেক করা হচ্ছে...';
+
+  // receiver আছে কিনা চেক
+  var receiverSnap = await db.ref('users/' + toId).once('value');
+  if (!receiverSnap.val()) { stEl.style.color='#f85149'; stEl.textContent='❌ এই ID তে কোনো ইউজার নেই'; return; }
+
+  var receiverName = receiverSnap.val().name || toId;
+  stEl.style.color='#64b5f6'; stEl.textContent='⏳ ট্রান্সফার হচ্ছে...';
+
+  // Sender ব্যালেন্স কমানো
+  var newSenderBal = (userData.balance || 0) - amt;
+  await db.ref('users/' + userId).update({ balance: newSenderBal });
+  await db.ref('transactions/' + userId).push({
+    type:'transfer_out', amount: amt, to: toId, to_name: receiverName,
+    status:'completed', time: Date.now()
+  });
+
+  // Receiver ব্যালেন্স বাড়ানো
+  var recBal = (receiverSnap.val().balance || 0) + amt;
+  await db.ref('users/' + toId).update({ balance: recBal });
+  await db.ref('transactions/' + toId).push({
+    type:'transfer_in', amount: amt, from: userId, from_name: userName,
+    status:'completed', time: Date.now()
+  });
+
+  userData.balance = newSenderBal;
+  renderAllUI();
+
+  stEl.style.color='#3fb950';
+  stEl.textContent='✅ ' + amt.toFixed(2) + ' USDT → ' + receiverName + ' কে পাঠানো হয়েছে!';
+  setTimeout(function(){ document.getElementById('modal-transfer').classList.remove('show'); }, 2500);
+}
+
+// ===== PROMO TIMER (countdown demo) =====
+function updatePromoTimer() {
+  var el = document.getElementById('promo-timer');
+  if (!el) return;
+  var target = Date.now() + 33*3600000; // demo: ~1d 9h from now baseline
+  if (!window._promoEnd) window._promoEnd = Date.now() + 33*3600000;
+  var diff = window._promoEnd - Date.now();
+  if (diff < 0) diff = 33*3600000;
+  var d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000);
+  el.textContent = d+'d '+h+'h';
+}
+setInterval(updatePromoTimer, 60000);
+updatePromoTimer();
+
+// ===== START =====
+setTimeout(function(){ var b=document.getElementById('load-bar'); if(b) b.style.width='85%'; }, 100);
+buildLiveTicker();
+initUser();
+setTimeout(updateGiftBadge, 3000);
+
+// ===== LANGUAGE =====
+var currentLang = localStorage.getItem('ict_lang') || 'en';
+var langData = {
+  en: { deposit:'Deposit', withdraw:'Withdraw', profit:'Your profit', claim:'+ Claim Profit', label:'🇬🇧 English ›' },
+  bn: { deposit:'ডিপোজিট', withdraw:'উইথড্র', profit:'আপনার মুনাফা', claim:'+ মুনাফা নিন', label:'🇧🇩 বাংলা ›' },
+  hi: { deposit:'जमा करें', withdraw:'निकालें', profit:'आपका लाभ', claim:'+ लाभ लें', label:'🇮🇳 हिंदी ›' }
+};
+function openLangModal() {
+  ['en','bn','hi'].forEach(function(l){
+    var el = document.getElementById('lang-'+l);
+    if (el) el.style.background = l===currentLang ? 'var(--purple)' : 'var(--card2)';
+  });
+  document.getElementById('modal-lang').classList.add('show');
+}
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('ict_lang', lang);
+  document.getElementById('modal-lang').classList.remove('show');
+  applyLang();
+}
+function applyLang() {
+  var L = langData[currentLang] || langData.en;
+  var el = document.getElementById('lang-label');
+  if (el) el.textContent = L.label;
+  // Deposit/Withdraw বাটন
+  document.querySelectorAll('.action-btn').forEach(function(btn){
+    if (btn.textContent.trim().includes('Deposit') || btn.textContent.trim().includes('ডিপোজিট') || btn.textContent.trim().includes('जमा')) {
+      btn.innerHTML = '<span class="ic">➕</span> ' + L.deposit;
+    } else if (btn.textContent.trim().includes('Withdraw') || btn.textContent.trim().includes('উইথড্র') || btn.textContent.trim().includes('निकालें')) {
+      btn.innerHTML = '<span class="ic">💲</span> ' + L.withdraw;
+    }
+  });
+}
+applyLang();
+
+// ===== THEME =====
+var currentTheme = localStorage.getItem('ict_theme') || 'dark';
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('ict_theme', currentTheme);
+  applyTheme();
+}
+function applyTheme() {
+  var lbl = document.getElementById('theme-label');
+  if (currentTheme === 'light') {
+    document.documentElement.style.setProperty('--bg', '#f0f0f5');
+    document.documentElement.style.setProperty('--card', '#ffffff');
+    document.documentElement.style.setProperty('--card2', '#e8e8f0');
+    document.documentElement.style.setProperty('--border', '#d0d0e0');
+    document.documentElement.style.setProperty('--muted', '#666680');
+    document.body.style.background = '#f0f0f5';
+    document.body.style.color = '#111';
+    if (lbl) lbl.textContent = '☀️ Light ›';
+  } else {
+    document.documentElement.style.setProperty('--bg', '#0d0d1a');
+    document.documentElement.style.setProperty('--card', '#1a1a2e');
+    document.documentElement.style.setProperty('--card2', '#16213e');
+    document.documentElement.style.setProperty('--border', 'rgba(255,255,255,.08)');
+    document.documentElement.style.setProperty('--muted', 'rgba(255,255,255,.5)');
+    document.body.style.background = '#0d0d1a';
+    document.body.style.color = '#fff';
+    if (lbl) lbl.textContent = '🌙 Dark ›';
+  }
+}
+applyTheme();
+
+// ===== PRIVACY PAGE =====
+function openPrivacyPage() { goPage('privacy'); }
+
+// ===== REFRESH BUTTON SPIN =====
+function refreshBalanceBtn(el) {
+  el.style.transition = 'transform 0.6s ease';
+  el.style.transform  = 'rotate(360deg)';
+  setTimeout(function(){ el.style.transition='none'; el.style.transform='rotate(0deg)'; }, 700);
+  if (db) {
+    db.ref('users/'+userId).once('value', function(snap){
+      var d = snap.val();
+      if (d) { userData = d; renderAllUI(); }
+      showToast('✅ ব্যালেন্স আপডেট হয়েছে');
+    });
+  }
+}
+</script>
+
+</body>
+</html>
