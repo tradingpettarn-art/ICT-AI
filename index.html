@@ -1665,7 +1665,7 @@ function loadInvestments() {
 function renderReferralPage() {
   if (!userId || !db) { setTimeout(renderReferralPage, 500); return; }
   var botName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.bot && tg.initDataUnsafe.bot.username)
-    ? tg.initDataUnsafe.bot.username : 'ictai_bot';
+    ? tg.initDataUnsafe.bot.username : 'ictinvestmentbot';
   var link = 'https://t.me/' + botName + '?start=' + userId;
   document.getElementById('ref-link-text').textContent = link;
   document.getElementById('ref-total').textContent = userData.referral_count || 0;
