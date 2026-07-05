@@ -999,14 +999,34 @@ async function creditReferrer(refId) {
     var refSnap = await db.ref('users/'+refId).once('value');
     var rd = refSnap.val();
     if (!rd) return;
-    // Update referrer stats
-    var newCount = (rd.referral_count||0) + 1;
-    await db.ref('users/'+refId).update({ referral_count: newCount });
+
+    // ===== REFERRAL BONUS ($7) =====
+    var REFERRAL_BONUS = 7;
+    var newCount    = (rd.referral_count||0) + 1;
+    var newEarnings = (rd.referral_earnings||0) + REFERRAL_BONUS;
+    var newBalance  = (rd.balance||0) + REFERRAL_BONUS;
+
+    await db.ref('users/'+refId).update({
+      referral_count: newCount,
+      referral_earnings: newEarnings,
+      balance: newBalance
+    });
+
     // Save referral record
     await db.ref('referrals/'+refId).push({ from:userId, from_name:userName, time:Date.now(), level:1 });
     await db.ref('referral_ids/'+refId+'/'+userId).set({ time:Date.now(), name:userName });
-    // Push notification to referrer
-    await db.ref('notifications/'+refId).push({ msg:'🎉 New referral: '+userName+' joined using your link!', time:Date.now(), read:false });
+
+    // Transaction record
+    await db.ref('transactions/'+refId).push({
+      type:'referral', amount:REFERRAL_BONUS, status:'success',
+      note:'Referral bonus — '+userName+' joined', time:Date.now()
+    });
+
+    // Notification
+    await db.ref('notifications/'+refId).push({
+      msg:'🎉 New referral: '+userName+' joined! +$'+REFERRAL_BONUS+' bonus added!',
+      time:Date.now(), read:false
+    });
   } catch(e) { console.error('creditReferrer error:', e); }
 }
 
@@ -1020,6 +1040,10 @@ function listenUserData() {
 // ===== RENDER ALL UI =====
 function renderAllUI() {
   var name = userData.name || userName || 'User';
+  // নিশ্চিত করা যে ID না দেখিয়ে নাম দেখায়
+  if (!name || name === 'User' || name.startsWith('guest_')) {
+    name = userName || ('User #' + (userId||'').slice(-6));
+  }
   ['h-username','s-username','p-username'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=name; });
 
   var photo = userData.photo || userPhoto;
@@ -1640,7 +1664,9 @@ function loadInvestments() {
 // ===== REFERRAL PAGE =====
 function renderReferralPage() {
   if (!userId || !db) { setTimeout(renderReferralPage, 500); return; }
-  var link = 'https://t.me/ictai_bot?start=' + userId;
+  var botName = (tg && tg.initDataUnsafe && tg.initDataUnsafe.bot && tg.initDataUnsafe.bot.username)
+    ? tg.initDataUnsafe.bot.username : 'ictai_bot';
+  var link = 'https://t.me/' + botName + '?start=' + userId;
   document.getElementById('ref-link-text').textContent = link;
   document.getElementById('ref-total').textContent = userData.referral_count || 0;
   document.getElementById('ref-earned').textContent = fmtUSDT(userData.referral_earnings, 5);
