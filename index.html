@@ -1890,16 +1890,18 @@ function openPrivacyPage() { goPage('privacy'); }
 
 // ===== REFRESH BUTTON SPIN =====
 function refreshBalanceBtn(el) {
-  el.style.transition = 'transform 0.6s ease';
-  el.style.transform  = 'rotate(360deg)';
-  setTimeout(function(){ el.style.transition='none'; el.style.transform='rotate(0deg)'; }, 700);
+  el.style.transition = 'transform 0s';
+  el.style.transform = 'rotate(0deg)';
+  el.style.transition = 'transform 0.7s cubic-bezier(.36,.07,.19,.97)';
+  el.style.transform = 'rotate(360deg)';
+  setTimeout(function(){ el.style.transition='none'; el.style.transform='rotate(0deg)'; }, 750);
   if (db) {
     db.ref('users/'+userId).once('value', function(snap){
       var d = snap.val();
       if (d) { userData = d; renderAllUI(); }
-      showToast('✅ ব্যালেন্স আপডেট হয়েছে');
+      showToast('✅ Balance updated!');
     });
-  }
+  } else { showToast('✅ Refreshed!'); }
 }
 </script>
 
