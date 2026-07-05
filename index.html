@@ -38,7 +38,9 @@
   .ai-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid rgba(255,255,255,.3);overflow:hidden;}
   .ai-avatar img{width:100%;height:100%;object-fit:cover;}
   .ai-status-text{font-size:12px;color:rgba(255,255,255,.85);margin-bottom:2px;}
-  .ai-username{font-family:'Space Grotesk',sans-serif;font-size:19px;font-weight:800;color:#fff;}
+  .header-icon-btn { transition: transform 0.6s ease; }
+  .header-icon-btn.spinning { animation: spinOnce 0.6s ease forwards; }
+  @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
   .action-row{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin-bottom:12px;}
   .action-btn{background:rgba(255,255,255,.16);border-radius:14px;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;}
@@ -939,7 +941,7 @@ function listenUserData() {
 
 // ===== RENDER ALL UI =====
 function renderAllUI() {
-  var name = 'ID: ' + userId;
+  var name = userData.name || userName || 'User';
   ['h-username','s-username','p-username'].forEach(function(id){ var el=document.getElementById(id); if(el) el.textContent=name; });
 
   var photo = userData.photo || userPhoto;
@@ -1890,11 +1892,10 @@ function openPrivacyPage() { goPage('privacy'); }
 
 // ===== REFRESH BUTTON SPIN =====
 function refreshBalanceBtn(el) {
-  el.style.transition = 'transform 0s';
-  el.style.transform = 'rotate(0deg)';
-  el.style.transition = 'transform 0.7s cubic-bezier(.36,.07,.19,.97)';
-  el.style.transform = 'rotate(360deg)';
-  setTimeout(function(){ el.style.transition='none'; el.style.transform='rotate(0deg)'; }, 750);
+  el.classList.remove('spinning');
+  void el.offsetWidth; // reflow trigger
+  el.classList.add('spinning');
+  setTimeout(function(){ el.classList.remove('spinning'); }, 650);
   if (db) {
     db.ref('users/'+userId).once('value', function(snap){
       var d = snap.val();
